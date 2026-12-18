@@ -7,7 +7,7 @@ if (! function_exists('statsGuestbook')) {
     function statsGuestbook(): string
     {
         return Cache::remember('statGuestbook', 600, static function () {
-            $total = Guestbook::query()->count();
+            $total = Guestbook::query()->active()->count();
 
             $totalNew = Guestbook::query()
                 ->active()

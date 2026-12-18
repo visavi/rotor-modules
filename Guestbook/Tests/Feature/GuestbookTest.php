@@ -208,6 +208,19 @@ class GuestbookTest extends ModuleTestCase
         $this->assertNotNull($other->fresh());
     }
 
+    public function testCounterSkipsUnpublishedPosts(): void
+    {
+        $this->createPost(['created_at' => now()->subDays(2)]);
+        $this->createPost();
+        $hidden = $this->createPost(['active' => 0]);
+
+        $this->assertSame('2/+1', statsGuestbook());
+
+        $hidden->update(['active' => 1]);
+
+        $this->assertSame('3/+2', statsGuestbook());
+    }
+
     public function testOnlyBossClearsGuestbookWithFiles(): void
     {
         $post = $this->createPost();

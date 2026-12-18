@@ -3,7 +3,7 @@
 return [
     'name'        => 'Редактор файлов',
     'description' => 'Редактор файлов, поиск по коду и редактор переводов',
-    'version'     => '2.1.2',
+    'version'     => '2.1.3',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',
