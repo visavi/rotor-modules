@@ -143,4 +143,13 @@ class TransferApiTest extends ModuleTestCase
     {
         return ['Authorization' => 'Bearer ' . $this->user->apikey];
     }
+
+    public function testTransfersInRowAreFlood(): void
+    {
+        $this->overrideSetting('floodstime', 30);
+        $payload = ['user' => $this->recipient->login, 'money' => 1];
+
+        $this->postJson('/api/transfers', $payload, $this->headers())->assertStatus(201);
+        $this->postJson('/api/transfers', $payload, $this->headers())->assertJsonValidationErrorFor('user');
+    }
 }

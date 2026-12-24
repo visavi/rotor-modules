@@ -33,7 +33,7 @@ use Illuminate\Support\HtmlString;
  * @property int                  $visits
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable      $created_at
- * @property string|null          $moderators
+ * @property string|null          $moderators     Id кураторов через запятую
  * @property string               $note
  * @property int                  $last_post_id
  * @property int                  $close_user_id
@@ -44,7 +44,7 @@ use Illuminate\Support\HtmlString;
  * @property-read Collection<int, Post>     $posts
  * @property-read Collection<int, Bookmark> $bookmarks
  * @property-read Vote                      $vote
- * @property Collection<int, User> $curators
+ * @property Collection<int, User>|null $curators
  */
 #[NotFoundMessage('forum::forums.topic_not_exist')]
 class Topic extends Model
@@ -222,7 +222,42 @@ class Topic extends Model
      */
     public function isModerator(User $user): bool
     {
-        return in_array($user->login, explode(',', (string) $this->moderators), true);
+        return in_array($user->id, $this->curatorIds(), true);
+    }
+
+    /**
+     * Id кураторов: в поле они через запятую
+     *
+     * @return list<int>
+     */
+    public function curatorIds(): array
+    {
+        // До миграции в поле лежат логины: intval('5user') дал бы права пользователю с id 5
+        return array_map(intval(...), array_values(array_filter(explode(',', (string) $this->moderators), ctype_digit(...))));
+    }
+
+    /**
+     * Загружает кураторов всем темам одним запросом. У темы без кураторов curators остаётся пустым
+     *
+     * @param iterable<int, self> $topics
+     */
+    public static function loadCurators(iterable $topics): void
+    {
+        $topics = collect($topics)->filter(static fn (self $topic) => $topic->curatorIds() !== []);
+
+        if ($topics->isEmpty()) {
+            return;
+        }
+
+        $users = User::query()->findMany($topics->flatMap(static fn (self $topic) => $topic->curatorIds())->unique());
+
+        foreach ($topics as $topic) {
+            $curators = $users->only($topic->curatorIds())->values();
+
+            if ($curators->isNotEmpty()) {
+                $topic->setRelation('curators', $curators);
+            }
+        }
     }
 
     /**

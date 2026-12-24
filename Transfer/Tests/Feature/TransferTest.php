@@ -138,4 +138,15 @@ class TransferTest extends ModuleTestCase
         $this->post('/transfers/send', ['user' => $this->recipient->login, 'money' => 100])
             ->assertForbidden();
     }
+
+    public function testTransfersInRowAreFlood(): void
+    {
+        $this->overrideSetting('floodstime', 30);
+        $payload = ['user' => $this->recipient->login, 'money' => 1, 'text' => 'Реклама'];
+
+        $this->actingAs($this->user)->post('/transfers/send', $payload)->assertSessionHasNoErrors();
+        $this->post('/transfers/send', $payload)->assertSessionHasErrors('user');
+
+        $this->assertSame(1, $this->recipient->fresh()->getCountMessages());
+    }
 }

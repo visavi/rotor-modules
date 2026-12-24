@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Rating\Http\Requests;
 
+use App\Http\Requests\CommentRequest;
 use App\Rules\TextLengthRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -17,7 +18,7 @@ class RatingRequest extends FormRequest
     {
         return [
             'vote' => ['required', 'in:plus,minus'],
-            'text' => ['required', 'string', new TextLengthRule(5, 250)],
+            'text' => ['required', 'string', new TextLengthRule(5, 250), CommentRequest::floodRule()],
         ];
     }
 

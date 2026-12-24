@@ -46,11 +46,11 @@ class TopicAdminRequest extends FormRequest
     }
 
     /**
-     * Логины кураторов в том виде, как они записаны в базе
+     * Id выбранных кураторов через запятую: логин после удаления аккаунта мог занять другой человек
      */
     public function curators(): string
     {
-        return User::query()->whereIn('login', $this->validated('moderators') ?? [])->pluck('login')->implode(',');
+        return User::query()->whereIn('login', $this->validated('moderators') ?? [])->pluck('id')->implode(',');
     }
 
     protected function prepareForValidation(): void

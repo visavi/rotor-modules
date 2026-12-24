@@ -3,7 +3,7 @@
 return [
     'name'        => 'Денежные переводы',
     'description' => 'Переводы денег между пользователями с порогом по баллам и историей операций',
-    'version'     => '1.4.0',
+    'version'     => '1.4.1',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',

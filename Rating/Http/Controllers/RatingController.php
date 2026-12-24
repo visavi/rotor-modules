@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Rating\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Flood;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
@@ -32,7 +33,7 @@ class RatingController extends Controller
     /**
      * Сохранение голоса
      */
-    public function store(string $login, RatingRequest $request, #[CurrentUser] User $me): RedirectResponse
+    public function store(string $login, RatingRequest $request, Flood $flood, #[CurrentUser] User $me): RedirectResponse
     {
         $user = $this->recipient($me, $login);
         $vote = $request->input('vote');
@@ -62,6 +63,7 @@ class RatingController extends Controller
 
         $message = textNotice('rating', ['login' => $me->login, 'rating' => $user->rating, 'comment' => $text, 'vote' => __('main.' . $vote)]);
         $user->sendMessage(null, $message);
+        $flood->saveState();
 
         return redirect('users/' . $user->login)
             ->with('success', __('rating::ratings.reputation_success_changed'));

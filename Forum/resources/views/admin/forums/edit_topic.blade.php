@@ -35,7 +35,7 @@
                 <div class="invalid-feedback">{{ textError('note') }}</div>
             </div>
 
-            <?php $inputCurators = old('moderators', $topic->moderators ? explode(',', $topic->moderators) : []); ?>
+            <?php $inputCurators = old('moderators', $topic->curators?->pluck('login')->all() ?? []); ?>
             <div class="mb-3{{ hasError('moderators') }}">
                 <label for="moderators" class="form-label">{{ __('forum::forums.topic_curators') }}:</label>
                 <select class="form-select input-user" id="moderators" name="moderators[]" multiple data-server="{{ route('search-users') }}" data-value-field="login" data-label-field="login">

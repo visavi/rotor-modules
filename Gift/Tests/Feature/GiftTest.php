@@ -27,6 +27,8 @@ class GiftTest extends ModuleTestCase
         $this->overrideSetting('gift_per_page', 24);
         $this->overrideSetting('gift_days', 365);
         $this->overrideSetting('gift_max_users', 10);
+        $this->overrideSetting('privatprotect', 0);
+        $this->overrideSetting('floodstime', 0);
 
         $this->user = User::factory()->create(['money' => 500]);
         $this->recipient = User::factory()->create();
@@ -206,5 +208,99 @@ class GiftTest extends ModuleTestCase
             ->delete('/admin/gifts/' . $given->id, ['user' => ['x']])
             ->assertRedirect('gifts/' . $this->recipient->login)
             ->assertSessionHas('success');
+    }
+
+    public function testGiftsInRowAreFlood(): void
+    {
+        // Разные подарки — разные адреса, пауза должна быть общей
+        $this->overrideSetting('floodstime', 30);
+        $other = Gift::factory()->create(['price' => 1, 'created_at' => now()]);
+        $payload = ['users' => [$this->recipient->login], 'text' => 'Реклама'];
+
+        $this->actingAs($this->user)->post('/gifts/send/' . $this->gift->id, $payload)->assertSessionHasNoErrors();
+        $this->post('/gifts/send/' . $other->id, $payload)->assertSessionHasErrors('text');
+
+        $this->assertDatabaseCount('gifts_users', 1);
+
+        $this->travel(31)->seconds();
+        $this->post('/gifts/send/' . $other->id, $payload)->assertSessionHasNoErrors();
+    }
+
+    public function testNewcomerNeedsCaptcha(): void
+    {
+        $this->overrideSetting('privatprotect', 50);
+        $this->overrideSetting('captcha_type', 'graphical');
+        $this->user->update(['point' => 10]);
+        $url = '/gifts/send/' . $this->gift->id;
+
+        $this->actingAs($this->user)->get($url)->assertOk()->assertSee('name="protect"', false);
+
+        $this->withSession(['protect' => 'abcd'])
+            ->post($url, ['users' => [$this->recipient->login], 'protect' => 'wrong'])
+            ->assertSessionHasErrors('protect');
+
+        $this->withSession(['protect' => 'abcd'])
+            ->post($url, ['users' => [$this->recipient->login], 'protect' => 'abcd'])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function testRecipientDeletesOwnGift(): void
+    {
+        $given = $this->giveGift();
+
+        // Даритель и посторонний чужой подарок не видят и не удаляют
+        $this->actingAs($this->user)->get('/gifts/' . $this->recipient->login)->assertOk()->assertDontSee('name="_method"', false);
+        $this->delete('/gifts/' . $given->id)->assertSessionHasErrors();
+        $this->assertModelExists($given);
+
+        $this->actingAs($this->recipient)
+            ->get('/gifts/' . $this->recipient->login)
+            ->assertOk()
+            ->assertSee(route('gifts.delete', ['id' => $given->id]), false);
+        $this->delete('/gifts/' . $given->id)
+            ->assertRedirect('gifts/' . $this->recipient->login)
+            ->assertSessionHas('success');
+        $this->assertModelMissing($given);
+    }
+
+    public function testGuestCannotDeleteGift(): void
+    {
+        $given = $this->giveGift();
+
+        $this->delete('/gifts/' . $given->id)->assertForbidden();
+        $this->assertModelExists($given);
+    }
+
+    public function testModeratorDeletesGiftButNotPrices(): void
+    {
+        $given = $this->giveGift();
+        $moder = User::factory()->create(['level' => User::MODER]);
+        $editor = User::factory()->create(['level' => User::EDITOR]);
+
+        // Редактору удаление недоступно, поэтому и кнопки нет
+        $this->actingAs($editor)->get('/gifts/' . $this->recipient->login)->assertOk()->assertDontSee('name="_method"', false);
+        $this->delete('/admin/gifts/' . $given->id)->assertForbidden();
+
+        $this->actingAs($moder)
+            ->get('/gifts/' . $this->recipient->login)
+            ->assertOk()
+            ->assertSee(route('admin.gifts.delete', ['id' => $given->id]), false);
+        $this->get('/admin/gifts')->assertForbidden();
+        $this->post('/admin/gifts', ['gifts' => [$this->gift->id => 1]])->assertForbidden();
+
+        $this->delete('/admin/gifts/' . $given->id)->assertSessionHas('success');
+        $this->assertModelMissing($given);
+    }
+
+    private function giveGift(): GiftsUser
+    {
+        return GiftsUser::factory()->create([
+            'gift_id'      => $this->gift->id,
+            'user_id'      => $this->recipient->id,
+            'send_user_id' => $this->user->id,
+            'text'         => 'Подпись',
+            'created_at'   => now(),
+            'deleted_at'   => now()->addDays(30),
+        ]);
     }
 }

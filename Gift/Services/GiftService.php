@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Gift\Services;
 
+use App\Models\Flood;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Modules\Gift\Models\Gift;
 use Modules\Gift\Models\GiftsUser;
@@ -16,6 +18,22 @@ use Modules\Gift\Models\GiftsUser;
  */
 class GiftService
 {
+    /**
+     * Дарил ли пользователь только что
+     *
+     * Своя отметка, а не Flood: он считает каждый номер подарка отдельно,
+     * и разные подарки уходили бы подряд без паузы
+     */
+    public static function isFlood(User $sender): bool
+    {
+        return app(Flood::class)->getPeriod() > 0 && RateLimiter::tooManyAttempts(self::floodKey($sender), 1);
+    }
+
+    private static function floodKey(User $sender): string
+    {
+        return 'gift-send:' . $sender->id;
+    }
+
     /**
      * Дарит подарок каждому получателю и уведомляет их
      *
@@ -48,6 +66,12 @@ class GiftService
                 ]);
             }
         });
+
+        $period = app(Flood::class)->getPeriod();
+
+        if ($period) {
+            RateLimiter::increment(self::floodKey($sender), $period);
+        }
 
         foreach ($recipients as $recipient) {
             $recipient->sendMessage(null, textNotice('gift_send', [

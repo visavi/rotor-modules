@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Transfer\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Flood;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +27,7 @@ class TransferController extends Controller
     /**
      * Перевод денег
      */
-    public function send(TransferRequest $request, TransferService $transfers, #[CurrentUser] User $user): RedirectResponse
+    public function send(TransferRequest $request, TransferService $transfers, Flood $flood, #[CurrentUser] User $user): RedirectResponse
     {
         $transfers->send(
             $user,
@@ -34,6 +35,8 @@ class TransferController extends Controller
             $request->integer('money'),
             $request->string('text')->value() ?: __('main.not_specified'),
         );
+
+        $flood->saveState();
 
         return redirect('transfers')
             ->with('success', __('transfer::transfers.transfer_success_completed'));

@@ -335,7 +335,7 @@ class ForumFormTest extends ModuleTestCase
 
         // Второе сообщение: ленивую загрузку темы у сообщений ловит только список из нескольких
         Post::factory()->create(['topic_id' => $topic->id, 'user_id' => $this->user->id, 'text' => 'Второе сообщение темы', 'ip' => '127.0.0.1', 'brow' => 'test']);
-        $topic->update(['moderators' => $curator->login]);
+        $topic->update(['moderators' => $curator->id]);
 
         $this->actingAs($curator)
             ->get('/topics/' . $topic->id)
@@ -360,7 +360,7 @@ class ForumFormTest extends ModuleTestCase
         // Отказ без текста, например из Gate::before, раньше пропускал удаление
         $curator = User::factory()->create();
         $topic = $this->createTopic();
-        $topic->update(['moderators' => $curator->login]);
+        $topic->update(['moderators' => $curator->id]);
         $post = Post::query()->where('topic_id', $topic->id)->firstOrFail();
 
         Gate::before(static fn (User $user, string $ability): ?bool => $ability === 'moderate' ? false : null);
@@ -505,7 +505,12 @@ class ForumFormTest extends ModuleTestCase
             ->assertRedirect(route('admin.forums.forum', ['id' => $this->forum->id]));
 
         $topic->refresh();
-        $this->assertSame($curator->login, $topic->moderators);
+        $this->assertSame((string) $curator->id, $topic->moderators);
+
+        $this->actingAs($admin)
+            ->get('/admin/topics/' . $topic->id . '/edit')
+            ->assertOk()
+            ->assertSee('<option value="' . $curator->login . '" selected>', false);
         $this->assertTrue((bool) $topic->locked);
     }
 
@@ -602,5 +607,71 @@ class ForumFormTest extends ModuleTestCase
             ->assertOk()
             ->assertDontSee('<script src=//a.bc>', false)
             ->assertSee(e('<script src=//a.bc>'), false);
+    }
+
+    public function testDeletedCuratorRightsAreNotInherited(): void
+    {
+        // Права хранились логинами: новый владелец логина получал темы удалённого куратора
+        $curator = User::factory()->create(['login' => 'curator']);
+        $other = User::factory()->create();
+        $topic = $this->createTopic();
+        $topic->update(['moderators' => $curator->id . ',' . $other->id]);
+
+        $curator->delete();
+        $newcomer = User::factory()->create(['login' => 'curator']);
+
+        $this->assertFalse($topic->isModerator($newcomer));
+        $this->assertTrue($topic->isModerator($other));
+
+        // Удалённый куратор не мешает странице, вместо логина его id не показывается
+        $this->get('/topics/' . $topic->id)->assertOk()->assertSee($other->login);
+        $this->getJson('/api/topics/' . $topic->id, ['Authorization' => 'Bearer ' . $this->user->apikey])
+            ->assertOk()
+            ->assertJsonPath('topic.moderators', $other->login);
+    }
+
+    public function testLoginBeforeMigrationGivesNoRights(): void
+    {
+        $user = User::factory()->create();
+        $topic = $this->createTopic();
+        $topic->update(['moderators' => $user->id . 'user']);
+
+        $this->assertFalse($topic->isModerator($user));
+    }
+
+    public function testApiListShowsCuratorLogins(): void
+    {
+        [$first, $second] = User::factory()->count(2)->create();
+        $this->createTopic()->update(['moderators' => $first->id . ',' . $second->id]);
+        $plain = Topic::factory()->create(['forum_id' => $this->forum->id, 'user_id' => $this->user->id]);
+
+        $topics = $this->getJson('/api/forums/' . $this->forum->id, ['Authorization' => 'Bearer ' . $this->user->apikey])
+            ->assertOk()
+            ->collect('data')
+            ->pluck('moderators', 'id');
+
+        $this->assertNull($topics->pull($plain->id));
+        $this->assertSame([$first->login . ',' . $second->login], $topics->values()->all());
+    }
+
+    public function testMigrationConvertsCuratorsToIds(): void
+    {
+        $curator = User::factory()->create(['login' => 'Curator']);
+        $other = User::factory()->create();
+        $mixed = $this->createTopic();
+        // Старая форма сохраняла логин как ввели: регистр мог отличаться
+        $mixed->update(['moderators' => 'gone-user,cuRator, ' . $other->login]);
+        $gone = Topic::factory()->create(['forum_id' => $this->forum->id, 'user_id' => $this->user->id, 'moderators' => 'gone-user']);
+        $migration = require base_path('modules/Forum/database/migrations/2026_12_25_000000_change_topics_moderators_to_ids.php');
+
+        // Повторный запуск уже переведённые записи не трогает
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame($curator->id . ',' . $other->id, $mixed->fresh()->moderators);
+        $this->assertNull($gone->fresh()->moderators);
+
+        $migration->down();
+        $this->assertSame($curator->login . ',' . $other->login, $mixed->fresh()->moderators);
     }
 }

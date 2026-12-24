@@ -92,9 +92,7 @@ class TopicController extends Controller
         }
 
         // Curators
-        if ($topic->moderators) {
-            $topic->curators = User::query()->whereIn('login', explode(',', (string) $topic->moderators))->get();
-        }
+        Topic::loadCurators([$topic]);
 
         // Visits
         Reader::countingStat($topic);

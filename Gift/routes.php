@@ -14,6 +14,7 @@ Route::middleware('web')
         Route::get('/send/{id}', [IndexController::class, 'send'])->middleware('check.user')->name('gifts.send');
         Route::post('/send/{id}', [IndexController::class, 'store'])->middleware('check.user');
         Route::get('/{login}', [IndexController::class, 'gifts'])->name('gifts.user');
+        Route::delete('/{id}', [IndexController::class, 'delete'])->middleware('check.user')->whereNumber('id')->name('gifts.delete');
     });
 
 Route::middleware(['web', 'check.admin:boss', 'admin.logger'])
@@ -21,7 +22,6 @@ Route::middleware(['web', 'check.admin:boss', 'admin.logger'])
     ->group(function () {
         Route::get('/gifts', [PanelController::class, 'index'])->name('admin.gifts.index');
         Route::post('/gifts', [PanelController::class, 'update']);
-        Route::delete('/gifts/{id}', [PanelController::class, 'delete'])->name('admin.gifts.delete');
 
         Route::controller(GiftSettingController::class)
             ->name('gift.')
@@ -29,6 +29,13 @@ Route::middleware(['web', 'check.admin:boss', 'admin.logger'])
                 Route::get('/gift-settings', 'index')->name('settings');
                 Route::post('/gift-settings', 'update')->name('settings.update');
             });
+    });
+
+// Чужой подарок с оскорбительной подписью снимает и модератор, цены и настройки — только boss
+Route::middleware(['web', 'check.admin:moder', 'admin.logger'])
+    ->prefix('admin')
+    ->group(function () {
+        Route::delete('/gifts/{id}', [PanelController::class, 'delete'])->name('admin.gifts.delete');
     });
 
 /* ---- API роуты ---- */

@@ -3,6 +3,8 @@
 namespace Modules\Gift\Tests\Feature;
 
 use App\Models\User;
+use App\Services\CaptchaService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Modules\Gift\Models\Gift;
 use Modules\Gift\Models\GiftsUser;
@@ -26,6 +28,8 @@ class GiftApiTest extends ModuleTestCase
         $this->overrideSetting('gift_per_page', 24);
         $this->overrideSetting('gift_days', 365);
         $this->overrideSetting('gift_max_users', 10);
+        $this->overrideSetting('privatprotect', 0);
+        $this->overrideSetting('floodstime', 0);
 
         $this->user = User::factory()->create(['apikey' => Str::random(32), 'money' => 500]);
         $this->recipient = User::factory()->create();
@@ -187,5 +191,18 @@ class GiftApiTest extends ModuleTestCase
     private function headers(): array
     {
         return ['Authorization' => 'Bearer ' . $this->user->apikey];
+    }
+
+    public function testNewcomerNeedsCaptcha(): void
+    {
+        $this->overrideSetting('privatprotect', 50);
+        $this->overrideSetting('captcha_type', 'graphical');
+        $this->user->update(['point' => 10]);
+        Cache::put(CaptchaService::CACHE_PREFIX . 'key', 'abcd', 60);
+        $url = '/api/gifts/' . $this->gift->id . '/send';
+        $payload = ['users' => [$this->recipient->login]];
+
+        $this->postJson($url, $payload, $this->headers())->assertStatus(422)->assertJsonValidationErrorFor('protect');
+        $this->postJson($url, $payload + ['captcha_key' => 'key', 'protect' => 'abcd'], $this->headers())->assertStatus(201);
     }
 }

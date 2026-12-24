@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Modules\Gift\Http\Requests;
 
+use App\Models\Flood;
 use App\Models\User;
 use App\Rules\TextLengthRule;
+use App\Services\CaptchaService;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 use Modules\Gift\Models\Gift;
+use Modules\Gift\Services\GiftService;
 
 /**
  * Отправка подарка — общая для сайта и API
@@ -64,9 +67,38 @@ class GiftSendRequest extends FormRequest
                 // Стоимость списывается за каждого получателя
                 if (auth()->user()?->money < $this->total()) {
                     $validator->errors()->add('money', __('gift::gifts.money_not_enough'));
+
+                    return;
                 }
+
+                $this->checkSpam($validator);
             },
         ];
+    }
+
+    /**
+     * Подарок приходит личным сообщением с текстом отправителя: частота и капча — как у сообщений
+     */
+    private function checkSpam(Validator $validator): void
+    {
+        $user = auth()->user() ?? abort(403);
+
+        if (GiftService::isFlood($user)) {
+            $validator->errors()->add('text', __('validator.flood', ['sec' => app(Flood::class)->getPeriod()]));
+
+            return;
+        }
+
+        if ($user->point >= (int) setting('privatprotect')) {
+            return;
+        }
+
+        // В API сессии нет, задание там — по ключу из /captcha
+        $isPassed = $this->is('api/*') ? app(CaptchaService::class)->verify($this) : captchaVerify();
+
+        if (! $isPassed) {
+            $validator->errors()->add('protect', __('validator.captcha'));
+        }
     }
 
     /**

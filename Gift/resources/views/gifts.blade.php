@@ -21,15 +21,17 @@
 @stop
 
 @section('content')
+    {{-- Свой подарок убирает получатель, чужой — модератор через админку, с записью в журнал --}}
+    @php $isOwner = auth()->id() === $user->id; @endphp
     <div class="container-fluid">
         @if ($gifts->isNotEmpty())
             <div class="row">
                 @foreach ($gifts as $gift)
 
                     <div class="col-md-4 col-sm-6">
-                        @if (isAdmin())
+                        @if ($isOwner || isAdmin(App\Models\User::MODER))
                             <div class="float-end">
-                                <form action="/admin/gifts/{{ $gift->id }}" method="post" class="d-inline" data-confirm="{{ __('gift::gifts.confirm_delete_gift') }}">
+                                <form action="{{ route($isOwner ? 'gifts.delete' : 'admin.gifts.delete', ['id' => $gift->id]) }}" method="post" class="d-inline" data-confirm="{{ __('gift::gifts.confirm_delete_gift') }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-link p-0" data-bs-toggle="tooltip" title="{{ __('main.delete') }}"><i class="fa fa-times text-muted"></i></button>

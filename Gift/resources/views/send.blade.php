@@ -40,6 +40,10 @@
                 {{ __('gift::gifts.price') }}: <span class="badge bg-primary" id="total-price">{{ plural($gift->price, setting('moneyname')) }}</span>
             </div>
 
+            @if (auth()->user()?->point < setting('privatprotect'))
+                {{ getCaptcha() }}
+            @endif
+
             <button class="btn btn-primary">{{ __('main.send') }}</button>
         </form>
     </div>

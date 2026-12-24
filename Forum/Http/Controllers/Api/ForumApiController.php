@@ -62,6 +62,8 @@ class ForumApiController extends Controller
             ->orderBy('updated_at', $this->apiOrder($request, 'desc'))
             ->paginate($this->apiPerPage($request));
 
+        Topic::loadCurators($topics->items());
+
         return TopicResource::collection($topics)
             ->additional(['forum' => ForumResource::make($forum)]);
     }
@@ -82,6 +84,8 @@ class ForumApiController extends Controller
             ->orderBy(...$orderBy)
             ->when(! $user, static fn (Builder $query) => $query->capped())
             ->paginate($this->apiPerPage($request));
+
+        Topic::loadCurators($topics->items());
 
         return TopicResource::collection($topics);
     }
@@ -122,6 +126,8 @@ class ForumApiController extends Controller
             ->orderBy('topics.updated_at', $this->apiOrder($request, 'desc'))
             ->paginate($this->apiPerPage($request));
 
+        Topic::loadCurators($topics->items());
+
         return TopicResource::collection($topics);
     }
 
@@ -134,6 +140,7 @@ class ForumApiController extends Controller
         $topic = Topic::query()
             ->with('forum.parent', 'forum.lastTopic.lastPost.user')
             ->findOrFail($id);
+        Topic::loadCurators([$topic]);
 
         $posts = Post::query()
             ->withUserVote()

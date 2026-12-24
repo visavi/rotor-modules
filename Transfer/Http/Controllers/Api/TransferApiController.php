@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Transfer\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Flood;
 use App\Models\User;
 use App\Traits\HandlesApiPagination;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -47,7 +48,7 @@ class TransferApiController extends Controller
     /**
      * Перевод денег другому пользователю
      */
-    public function store(TransferRequest $request, TransferService $transfers, #[CurrentUser] User $user): JsonResponse
+    public function store(TransferRequest $request, TransferService $transfers, Flood $flood, #[CurrentUser] User $user): JsonResponse
     {
         $transfers->send(
             $user,
@@ -55,6 +56,8 @@ class TransferApiController extends Controller
             $request->integer('money'),
             $request->string('text')->value() ?: __('main.not_specified'),
         );
+
+        $flood->saveState();
 
         return response()->json([
             'message' => __('transfer::transfers.transfer_success_completed'),

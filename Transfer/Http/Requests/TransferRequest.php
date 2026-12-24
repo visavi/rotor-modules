@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Transfer\Http\Requests;
 
+use App\Http\Requests\CommentRequest;
 use App\Models\User;
 use App\Rules\TextLengthRule;
 use Closure;
@@ -34,6 +35,8 @@ class TransferRequest extends FormRequest
                         $fail(__('transfer::transfers.transfer_yourself'));
                     }
                 },
+                // Перевод приходит личным сообщением с текстом отправителя. Правило здесь, а не у текста: он необязателен
+                CommentRequest::floodRule(),
             ],
             'money' => [
                 'bail',

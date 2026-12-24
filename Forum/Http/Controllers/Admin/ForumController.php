@@ -7,7 +7,6 @@ namespace Modules\Forum\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Requests\Admin\DeleteSelectedRequest;
 use App\Models\File;
-use App\Models\User;
 use App\Support\CategoryTree;
 use App\Support\Restatement;
 use Illuminate\Database\Query\JoinClause;
@@ -186,6 +185,7 @@ class ForumController extends AdminController
     public function editTopic(int $id): View
     {
         $topic = $this->findTopic($id);
+        Topic::loadCurators([$topic]);
 
         return view('forum::admin/forums/edit_topic', compact('topic'));
     }
@@ -317,9 +317,7 @@ class ForumController extends AdminController
             ->paginate(setting('forumpost'));
 
         // Кураторы
-        if ($topic->moderators) {
-            $topic->curators = User::query()->whereIn('login', explode(',', (string) $topic->moderators))->get();
-        }
+        Topic::loadCurators([$topic]);
 
         // Голосование
         $vote = Vote::query()->where('topic_id', $topic->id)->first();

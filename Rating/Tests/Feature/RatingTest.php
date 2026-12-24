@@ -304,4 +304,19 @@ class RatingTest extends ModuleTestCase
             ...$attributes,
         ]);
     }
+
+    public function testVotesInRowAreFlood(): void
+    {
+        // Комментарий к голосу уходит личным сообщением: без паузы это была рассылка
+        $this->overrideSetting('floodstime', 30);
+        $other = User::factory()->create();
+
+        $this->actingAs($this->user)
+            ->post('/users/' . $this->recipient->login . '/rating?vote=plus', ['text' => 'Хороший человек'])
+            ->assertSessionHasNoErrors();
+        $this->post('/users/' . $other->login . '/rating?vote=plus', ['text' => 'Хороший человек'])
+            ->assertSessionHasErrors('text');
+
+        $this->assertSame(0, $other->fresh()->getCountMessages());
+    }
 }
