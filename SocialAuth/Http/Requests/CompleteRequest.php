@@ -8,6 +8,7 @@ use App\Models\BlackList;
 use App\Rules\EmailRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Validator;
 
 class CompleteRequest extends FormRequest
 {
@@ -32,6 +33,20 @@ class CompleteRequest extends FormRequest
                     }
                 },
             ],
+        ];
+    }
+
+    /**
+     * Капча, как при обычной регистрации: соцсеть без почты позволяла создавать аккаунты пачками
+     */
+    public function after(): array
+    {
+        return [
+            static function (Validator $validator): void {
+                if (! captchaVerify()) {
+                    $validator->errors()->add('protect', __('validator.captcha'));
+                }
+            },
         ];
     }
 

@@ -61,7 +61,14 @@ class ChatController extends AdminController
             ]);
         }
 
-        sendNotify($msg, route('admin.chats.index', absolute: false), __('admin_chat::admin_chat.admin_chat', locale: setting('language')));
+        // Чат закрытый, а в уведомлении — весь текст: упомянутым без доступа оно не уходит
+        preg_match_all('/\/users\/([\w\-]+)"/', $msg, $mentions);
+        $outsiders = array_filter(
+            array_unique($mentions[1]),
+            static fn (string $login) => ! getUserByLogin($login)?->isAdmin(),
+        );
+
+        sendNotify($msg, route('admin.chats.index', absolute: false), __('admin_chat::admin_chat.admin_chat', locale: setting('language')), $outsiders);
 
         return redirect('admin/chats')
             ->with('success', __('main.message_added_success'));

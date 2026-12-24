@@ -36,7 +36,9 @@ class EditorTest extends ModuleTestCase
 
     public function testSaveWritesCssAndJs(): void
     {
-        $this->actingAs($this->admin)
+        $boss = User::factory()->create(['level' => User::BOSS]);
+
+        $this->actingAs($boss)
             ->post('/admin/editor', ['css' => 'body { color: red; }', 'js' => 'console.log(1);'])
             ->assertRedirect(route('admin.editor.index'))
             ->assertSessionHas('success');
@@ -44,9 +46,33 @@ class EditorTest extends ModuleTestCase
         $this->assertSame('body { color: red; }', file_get_contents($this->publicPath . '/assets/custom.css'));
         $this->assertSame('console.log(1);', file_get_contents($this->publicPath . '/assets/custom.js'));
 
+        $this->actingAs($boss)
+            ->get('/admin/editor')
+            ->assertSee('body { color: red; }')
+            ->assertSee('console.log(1);');
+    }
+
+    public function testAdminCannotChangeJs(): void
+    {
+        File::put($this->publicPath . '/assets/custom.js', 'console.log(1);');
+
         $this->actingAs($this->admin)
             ->get('/admin/editor')
-            ->assertSee('body { color: red; }');
+            ->assertOk()
+            ->assertDontSee('name="js"', false)
+            ->assertDontSee(__('style_editor::editor.css_js_editor'))
+            ->assertDontSee('console.log(1);');
+
+        $this->get('/admin')->assertOk()
+            ->assertSee(__('style_editor::editor.css_editor'))
+            ->assertDontSee(__('style_editor::editor.css_js_editor'));
+
+        foreach (['alert(1);', ''] as $js) {
+            $this->post('/admin/editor', ['css' => 'body {}', 'js' => $js])->assertSessionHas('success');
+        }
+
+        $this->assertSame('body {}', file_get_contents($this->publicPath . '/assets/custom.css'));
+        $this->assertSame('console.log(1);', file_get_contents($this->publicPath . '/assets/custom.js'));
     }
 
     public function testEmptyFieldsClearFiles(): void

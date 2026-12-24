@@ -57,6 +57,37 @@ class ForumFormTest extends ModuleTestCase
         $this->forum = Forum::factory()->create(['title' => 'Общий форум']);
     }
 
+    public function testTopicAuthorChangesFilesOfStartPost(): void
+    {
+        $topic = Topic::factory()->create(['forum_id' => $this->forum->id, 'user_id' => $this->user->id]);
+        $old = ['topic_id' => $topic->id, 'user_id' => $this->user->id, 'created_at' => now()->subDay()];
+        $start = Post::factory()->create($old);
+        $reply = Post::factory()->create($old);
+        $file = fn (Post $post) => File::factory()->create(['relate_type' => Post::$morphName, 'relate_id' => $post->id, 'user_id' => $this->user->id])->id;
+        $delete = fn (int $id) => $this->actingAs($this->user)->postJson('/ajax/file/delete', ['type' => Post::$morphName, 'id' => $id]);
+        [$first, $second, $replied] = [$file($start), $file($start), $file($reply)];
+
+        $delete($first)->assertOk();
+        $delete($replied)->assertForbidden();
+
+        $topic->update(['closed' => 1]);
+        $delete($second)->assertForbidden();
+    }
+
+    public function testVoteIsCountedOnce(): void
+    {
+        $topic = Topic::factory()->create(['forum_id' => $this->forum->id, 'user_id' => $this->user->id]);
+        $vote = Vote::query()->create(['topic_id' => $topic->id, 'title' => 'Вопрос', 'count' => 0, 'created_at' => now()]);
+        $answer = $vote->answers()->create(['answer' => 'Да', 'result' => 0]);
+
+        $this->actingAs($this->user)->postJson(route('topics.vote', ['id' => $topic->id]), ['poll' => $answer->id], ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $this->postJson(route('topics.vote', ['id' => $topic->id]), ['poll' => $answer->id], ['X-Requested-With' => 'XMLHttpRequest'])
+            ->assertStatus(422)->assertJsonPath('message', __('forum::forums.vote_passed'));
+
+        $this->assertSame(1, (int) $vote->fresh()->count);
+        $this->assertSame(1, (int) $answer->fresh()->result);
+    }
+
     public function testApiHidesImageOfHiddenBlockFromGuest(): void
     {
         $topic = Topic::factory()->create(['forum_id' => $this->forum->id, 'user_id' => $this->user->id]);

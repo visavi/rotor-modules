@@ -22,6 +22,8 @@
                 <input class="form-control" name="email" type="email" id="inputEmail" maxlength="100" value="{{ old('email') }}" required>
             </div>
 
+            {{ getCaptcha() }}
+
             <button class="btn btn-primary">{{ __('main.continue') }}</button>
         </form>
     </div>

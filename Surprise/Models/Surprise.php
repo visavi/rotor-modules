@@ -13,10 +13,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Class Surprise
  *
- * @property int             $id
- * @property int             $user_id
- * @property int             $year
- * @property CarbonImmutable $created_at
+ * @property int                                             $id
+ * @property int                                             $user_id
+ * @property int                                             $year
+ * @property array{money: int, point: int, rating: int}|null $gift
+ * @property CarbonImmutable                                 $created_at
  */
 class Surprise extends Model
 {
@@ -51,6 +52,7 @@ class Surprise extends Model
         return [
             'user_id' => 'int',
             'year'    => 'int',
+            'gift'    => 'array',
         ];
     }
 

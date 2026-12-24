@@ -13,12 +13,10 @@ $trend = static function ($currency) {
 
 @if ($courses)
     <b>{{ __('currency::currency.title') }}</b> ({{ date('d.m.Y', strtotime($courses['Date'])) }})<br>
-    <b>{{ $courses['Valute']['USD']['Nominal'] }} {{ $courses['Valute']['USD']['CharCode'] }}</b> - {{ $courses['Valute']['USD']['Value'] }}{!! $trend($courses['Valute']['USD']) !!}
-    <br>
-    <b>{{ $courses['Valute']['EUR']['Nominal'] }} {{ $courses['Valute']['EUR']['CharCode'] }}</b> - {{ $courses['Valute']['EUR']['Value'] }}{!! $trend($courses['Valute']['EUR']) !!}
-    <br>
-    <b>{{ $courses['Valute']['UAH']['Nominal'] }} {{ $courses['Valute']['UAH']['CharCode'] }}</b> - {{ $courses['Valute']['UAH']['Value'] }}{!! $trend($courses['Valute']['UAH']) !!}
-    <br>
+    @foreach (array_intersect_key($courses['Valute'], array_flip(['USD', 'EUR', 'UAH'])) as $code => $valute)
+        <b>{{ $valute['Nominal'] }} {{ $code }}</b> - {{ $valute['Value'] }}{!! $trend($valute) !!}
+        <br>
+    @endforeach
 @else
     {{ showError(__('currency::currency.error')) }}
 @endif

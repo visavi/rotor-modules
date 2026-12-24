@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\StyleEditor\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -29,13 +30,17 @@ class EditorController extends Controller
     public function index(): View
     {
         $css = file_exists($this->cssPath) ? file_get_contents($this->cssPath) : '';
-        $js = file_exists($this->jsPath) ? file_get_contents($this->jsPath) : '';
+        $canEditJs = isAdmin(User::BOSS);
+        $js = $canEditJs && file_exists($this->jsPath) ? file_get_contents($this->jsPath) : '';
 
-        return view('style_editor::admin/editor/index', compact('css', 'js'));
+        return view('style_editor::admin/editor/index', compact('css', 'js', 'canEditJs'));
     }
 
     /**
-     * Сохранение стилей
+     * Сохранение стилей, скрипты меняет только босс
+     *
+     * Скрипт выполняется на всех страницах у всех, и админ мог бы через него
+     * действовать от имени босса
      */
     public function save(Request $request): RedirectResponse
     {
@@ -55,10 +60,13 @@ class EditorController extends Controller
         }
 
         file_put_contents($this->cssPath, $css);
-        file_put_contents($this->jsPath, $js);
+
+        if (isAdmin(User::BOSS)) {
+            file_put_contents($this->jsPath, $js);
+        }
 
         return redirect()
             ->route('admin.editor.index')
-            ->with('success', __('style_editor::editor.saved'));
+            ->with('success', __(isAdmin(User::BOSS) ? 'style_editor::editor.saved' : 'style_editor::editor.css_saved'));
     }
 }

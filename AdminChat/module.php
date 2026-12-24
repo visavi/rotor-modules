@@ -3,7 +3,7 @@
 return [
     'name'        => 'Админ-чат',
     'description' => 'Закрытый чат администрации сайта, доступный только из админ-панели',
-    'version'     => '1.0.8',
+    'version'     => '1.0.9',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',

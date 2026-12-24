@@ -3,7 +3,7 @@
 return [
     'name'        => 'Курсы валют',
     'description' => 'Курсы валют ЦБ в нижней части сайдбара',
-    'version'     => '1.1.1',
+    'version'     => '1.1.2',
     'requires'    => '14.3.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',

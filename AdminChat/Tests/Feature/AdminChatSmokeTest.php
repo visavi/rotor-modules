@@ -20,6 +20,20 @@ class AdminChatSmokeTest extends ModuleTestCase
         $this->admin = User::factory()->create(['level' => User::ADMIN]);
     }
 
+    public function testMentionIsSentOnlyToStaff(): void
+    {
+        $user = User::factory()->create(['notify_mention' => true]);
+        $moder = User::factory()->create(['level' => User::MODER, 'notify_mention' => true]);
+        $link = static fn (User $user) => '<a class="user" href="/users/' . $user->login . '">@' . $user->login . '</a>';
+
+        $this->actingAs($this->admin)
+            ->post('/admin/chats', ['msg' => '<p>Секрет ' . $link($user) . ' ' . $link($moder) . '</p>'])
+            ->assertRedirect('admin/chats');
+
+        $this->assertSame(0, $user->getCountMessages());
+        $this->assertSame(1, $moder->getCountMessages());
+    }
+
     public function testIndexIsOpenForAdmin(): void
     {
         $this->actingAs($this->admin)->get('/admin/chats')->assertOk();

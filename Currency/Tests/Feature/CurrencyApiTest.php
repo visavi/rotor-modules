@@ -20,6 +20,35 @@ class CurrencyApiTest extends ModuleTestCase
         require_once base_path('modules/Currency/helpers.php');
     }
 
+    public function testBrokenAnswerDoesNotBreakWidget(): void
+    {
+        $usd = ['Name' => 'Доллар США', 'Nominal' => 1, 'Value' => 90.5, 'Previous' => 91.2];
+        $date = '2026-08-16T11:30:00+03:00';
+
+        foreach (['текст', ['Date' => $date], ['Date' => $date, 'Valute' => 'x'], ['Date' => [], 'Valute' => ['USD' => $usd]], ['Date' => $date, 'Valute' => ['USD' => ['Value' => 1]]]] as $answer) {
+            // Такой ответ мог остаться в кэше и от прежней версии
+            Cache::put('currency', $answer);
+            Http::fake(['cbr-xml-daily.ru/*' => Http::response(null, 500)]);
+
+            $this->assertStringContainsString(__('currency::currency.error'), (string) getCurrencyRates());
+        }
+
+        Cache::put('currency', ['Date' => $date, 'Valute' => ['USD' => $usd, 'EUR' => ['Value' => null]]]);
+        $html = (string) getCurrencyRates();
+        $this->assertStringContainsString('1 USD', $html);
+        $this->assertStringNotContainsString('EUR', $html);
+    }
+
+    public function testFailureIsCached(): void
+    {
+        Http::fake(['cbr-xml-daily.ru/*' => Http::response(null, 500)]);
+
+        $this->assertNull(getCurrencyCourses());
+        $this->assertNull(getCurrencyCourses());
+
+        Http::assertSentCount(1);
+    }
+
     public function testRatesAreReturned(): void
     {
         Http::fake([

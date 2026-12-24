@@ -18,6 +18,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -362,15 +363,36 @@ class TopicController extends Controller
         $poll = $request->integer('poll');
         $answer = $poll ? $vote->answers()->where('id', $poll)->first() : null;
 
-        $error = match (true) {
-            ! $poll                 => __('forum::forums.vote_answer_not_chosen'),
-            (bool) $topic->closed   => __('forum::forums.topic_closed'),
-            $vote->poll()->exists() => __('forum::forums.vote_passed'),
-            ! $answer               => __('forum::forums.vote_answer_not_found'),
-            default                 => null,
-        };
+        // Голоса одного пользователя — по очереди: одновременные запросы засчитывались оба
+        $error = DB::transaction(function () use ($topic, $vote, $poll, $answer, $user): ?string {
+            User::query()->whereKey($user->id)->lockForUpdate()->first(['id']);
 
-        if ($error || ! $answer) {
+            $error = match (true) {
+                ! $poll                 => __('forum::forums.vote_answer_not_chosen'),
+                (bool) $topic->closed   => __('forum::forums.topic_closed'),
+                $vote->poll()->exists() => __('forum::forums.vote_passed'),
+                ! $answer               => __('forum::forums.vote_answer_not_found'),
+                default                 => null,
+            };
+
+            if ($error || ! $answer) {
+                return $error;
+            }
+
+            $vote->increment('count');
+            $answer->increment('result');
+
+            Poll::query()->create([
+                'relate_type' => Vote::$morphName,
+                'relate_id'   => $vote->id,
+                'user_id'     => $user->id,
+                'vote'        => $answer->answer,
+            ]);
+
+            return null;
+        });
+
+        if ($error) {
             if ($request->ajax()) {
                 return response()->json(['success' => false, 'message' => $error], 422);
             }
@@ -378,16 +400,6 @@ class TopicController extends Controller
             return redirect()->route('topics.topic', ['id' => $vote->topic_id, 'page' => $page])
                 ->withErrors($error);
         }
-
-        $vote->increment('count');
-        $answer->increment('result');
-
-        Poll::query()->create([
-            'relate_type' => Vote::$morphName,
-            'relate_id'   => $vote->id,
-            'user_id'     => $user->id,
-            'vote'        => $answer->answer,
-        ]);
 
         // Из ленты голосуют без перезагрузки страницы: возвращаем свежие результаты
         if ($request->ajax()) {

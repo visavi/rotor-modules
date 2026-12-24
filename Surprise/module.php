@@ -2,9 +2,9 @@
 
 return [
     'name'        => 'Новогодний сюрприз',
-    'description' => 'Раз в год выдаёт пользователям случайные монеты, баллы и репутацию',
-    'version'     => '1.0.5',
-    'requires'    => '14.3.0',
+    'description' => 'Итоги года пользователя и новогодний подарок: случайные монеты, баллы и репутация',
+    'version'     => '1.1.0',
+    'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',
     'homepage'    => 'https://visavi.net',

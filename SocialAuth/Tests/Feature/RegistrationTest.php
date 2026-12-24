@@ -36,7 +36,8 @@ class RegistrationTest extends ModuleTestCase
     private function seedSettings(): void
     {
         $settings = [
-            'openreg' => 1,
+            'openreg'      => 1,
+            'captcha_type' => 'none',
         ];
 
         foreach (['google', 'github', 'yandex', 'vk'] as $provider) {
@@ -339,6 +340,26 @@ class RegistrationTest extends ModuleTestCase
         $this->hitCallback('google')->assertRedirect('/');
 
         $this->assertSame('john.upper@example.com', User::query()->where('login', 'john-upper')->value('email'));
+    }
+
+    public function testCompleteRequiresCaptcha(): void
+    {
+        Setting::query()->where('name', 'captcha_type')->update(['value' => 'graphical']);
+        clearCache('settings');
+        $pending = ['social_pending' => ['provider' => 'google', 'provider_id' => 'G-CAPTCHA', 'token' => 'tok', 'name' => 'Captcha'], 'protect' => 'abc12'];
+        $this->withoutMiddleware(PreventRequestForgery::class);
+
+        $this->withSession($pending)->get(route('social.complete'))->assertOk()->assertSee('name="protect"', false);
+
+        $this->withSession($pending)
+            ->post(route('social.complete.post'), ['email' => 'captcha@example.com', 'protect' => 'wrong'])
+            ->assertSessionHasErrors('protect');
+        $this->assertDatabaseMissing('users', ['email' => 'captcha@example.com']);
+
+        $this->withSession($pending)
+            ->post(route('social.complete.post'), ['email' => 'captcha@example.com', 'protect' => 'abc12'])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['email' => 'captcha@example.com']);
     }
 
     public function testCompleteCreatesUser(): void
