@@ -97,6 +97,8 @@ class ArticleApiController extends Controller
             ->with('user', 'category.parent', 'tags', 'files')
             ->firstOrFail();
 
+        $this->authorize('view', $article);
+
         // Запись — в data, её комментарии страницей — в comments
         return ArticleResource::make($article)
             ->additional(['comments' => $this->apiCommentsBlock($article, $request)]);

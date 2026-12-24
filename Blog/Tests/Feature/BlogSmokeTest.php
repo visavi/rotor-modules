@@ -27,6 +27,35 @@ class BlogSmokeTest extends ModuleTestCase
         $this->user = User::factory()->create();
     }
 
+    public function testPublishAndUnpublishDropDelay(): void
+    {
+        $article = Article::factory()->create(['user_id' => $this->user->id, 'active' => 0, 'published_at' => now()->addWeek()]);
+        $reader = User::factory()->create();
+        $boss = User::factory()->create(['level' => User::BOSS]);
+
+        $this->actingAs($boss)->post('/admin/articles/' . $article->id . '/publish');
+        $this->actingAs($reader)->get('/articles/' . $article->fresh()->slug)->assertOk();
+
+        $article->update(['published_at' => now()->subDay()]);
+        $this->actingAs($boss)->post('/admin/articles/' . $article->id . '/publish');
+        $this->artisan('blog:activation');
+
+        $this->assertDatabaseHas('articles', ['id' => $article->id, 'active' => 0]);
+    }
+
+    public function testCommentsOfHiddenArticleAreNotListed(): void
+    {
+        $article = Article::factory()->create(['user_id' => $this->user->id, 'active' => 1, 'title' => 'Снятая статья']);
+        Comment::factory()->create(['relate_type' => Article::$morphName, 'relate_id' => $article->id, 'user_id' => $this->user->id, 'text' => 'Комментарий снятой']);
+
+        $this->get('/articles/comments')->assertOk()->assertSee('Комментарий снятой');
+
+        $article->update(['active' => 0]);
+
+        $this->get('/articles/comments')->assertOk()->assertDontSee('Комментарий снятой');
+        $this->actingAs($this->user)->get('/articles/active/comments')->assertOk()->assertDontSee('Комментарий снятой');
+    }
+
     public function testIndex(): void
     {
         $this->get(route('blogs.index'))->assertOk();

@@ -473,6 +473,24 @@ class PaymentService
     }
 
     /**
+     * Проверяет заказ рекламной ссылки перед оплатой, возвращает ошибку или null
+     *
+     * Цена считается заново: данные вернулись от покупателя
+     */
+    public function validateAdvertOrder(array $data): ?string
+    {
+        if (($data['expires_at'] ?? 0) < now()->getTimestamp()) {
+            return __('payment::payments.cards.payload_expired');
+        }
+
+        if (abs($this->calculateAdvert($data)['total'] - $data['prices']['total']) >= 0.01) {
+            return __('payment::payments.cards.price_changed');
+        }
+
+        return null;
+    }
+
+    /**
      * Проверяет заказ карточки перед оплатой, возвращает ошибку или null
      *
      * Данные расчёта зашифрованы, но могут устареть: место заняли, цену

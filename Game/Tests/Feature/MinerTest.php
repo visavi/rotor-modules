@@ -4,6 +4,7 @@ namespace Modules\Game\Tests\Feature;
 
 use App\Models\User;
 use Modules\Game\Http\Controllers\MinerController;
+use Modules\Game\Models\GameParty;
 use Tests\ModuleTestCase;
 
 class MinerTest extends ModuleTestCase
@@ -241,6 +242,7 @@ class MinerTest extends ModuleTestCase
     {
         $this->user->update(['money' => 100000]);
         session()->forget('miner');
+        GameParty::query()->delete();
 
         $this->actingAs($this->user)->post('/games/miner/bet', ['bet' => 100, 'mines' => $mines]);
 

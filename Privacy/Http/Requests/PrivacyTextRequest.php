@@ -15,7 +15,7 @@ class PrivacyTextRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'text' => ['required', 'string', new TextLengthRule(1, 65000)],
+            'text' => ['required', 'string', new TextLengthRule(1, 65000, 1_000_000)],
         ];
     }
 }

@@ -118,7 +118,8 @@ class SocialAuthController extends Controller
                 return redirect('login')->with('danger', __('social_auth::social_auth.account_banned'));
             }
 
-            $social->update(['token' => $token, 'last_login_at' => now()]);
+            // Токен не трогаем: после смены APP_KEY прежний не расшифровать, и вход падал бы
+            $social->update(['last_login_at' => now()]);
 
             Auth::login($user, true);
             $request->session()->regenerate();
@@ -235,7 +236,7 @@ class SocialAuthController extends Controller
 
         Social::query()->updateOrCreate(
             ['provider' => $provider, 'user_id' => $user->id],
-            ['provider_id' => $providerId, 'token' => $token, 'last_login_at' => now()]
+            ['provider_id' => $providerId, 'last_login_at' => now()]
         );
 
         return redirect()->route('social.accounts')
@@ -260,9 +261,14 @@ class SocialAuthController extends Controller
                 return redirect('login')->with('danger', __('users.domain_is_blacklisted'));
             }
 
-            // Адрес подтверждён провайдером, значит владелец ящика доказан —
-            // пускаем в существующий аккаунт, а не плодим второй
+            // Адрес подтвердили и провайдер, и сайт — пускаем в существующий аккаунт, а не плодим второй
             $existing = User::query()->where('email', $email)->first();
+
+            // Без подтверждения почты адрес мог вписать кто угодно: чужую заготовку с известным
+            // ему паролем заняли бы вместе. Такой аккаунт привязывается изнутри, после входа
+            if ($existing && (! UserService::isEmailConfirm() || $existing->isPended())) {
+                return redirect('login')->with('danger', __('social_auth::social_auth.email_exists'));
+            }
 
             if ($existing) {
                 return $this->attachAndLogin($existing, $provider, $providerId, $token, $request);
@@ -392,7 +398,7 @@ class SocialAuthController extends Controller
                 'subject'    => 'Регистрация на ' . setting('title'),
                 'login'      => $login,
                 'password'   => '*****',
-                'confirmUrl' => route('confirm', ['token' => $confirmToken]),
+                'confirmUrl' => $this->confirmUrl((string) $confirmToken),
             ]);
 
             // CheckUserState сам удержит аккаунт на странице подтверждения
@@ -402,6 +408,21 @@ class SocialAuthController extends Controller
 
         return redirect('/')
             ->with('success', __('users.welcome', ['login' => $login], $user->language));
+    }
+
+    /**
+     * Ссылка подтверждения для письма, правила те же, что в UserService ядра
+     *
+     * Домен из APP_URL: route() взял бы его из заголовка Host, а он приходит от клиента.
+     * APP_URL=http://localhost значит, что адрес не задан, — тогда остаётся домен запроса
+     */
+    private function confirmUrl(string $token): string
+    {
+        if (in_array(parse_url((string) config('app.url'), PHP_URL_HOST), ['localhost', '127.0.0.1', null, false], true)) {
+            return route('confirm', ['token' => $token]);
+        }
+
+        return rtrim((string) config('app.url'), '/') . route('confirm', ['token' => $token], false);
     }
 
     private function redirectToProvider(AbstractOAuthProvider $oauthProvider, Request $request): RedirectResponse

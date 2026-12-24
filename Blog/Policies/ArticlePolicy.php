@@ -23,6 +23,16 @@ class ArticlePolicy
             : Response::deny(__('blog::blogs.articles_closed'));
     }
 
+    /**
+     * Черновик, статью на модерации и отложенную видят только автор и администрация
+     */
+    public function view(?User $user, Article $article): Response
+    {
+        return ($article->active && $article->isPublished()) || $user?->isAdmin() || ($user && $article->user_id === $user->id)
+            ? Response::allow()
+            : Response::deny(__('blog::blogs.article_not_active_text'));
+    }
+
     public function update(User $user, Article $article): Response
     {
         return $article->user_id === $user->id

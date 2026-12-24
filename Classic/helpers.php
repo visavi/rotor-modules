@@ -80,6 +80,7 @@ if (! function_exists('recentArticles')) {
     {
         $articles = Cache::remember('recentArticles', 600, static function () use ($show) {
             return Article::query()
+                ->active()
                 ->orderByDesc('created_at')
                 ->limit($show)
                 ->get();

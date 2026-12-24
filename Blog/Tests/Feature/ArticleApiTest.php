@@ -31,6 +31,38 @@ class ArticleApiTest extends ModuleTestCase
         $this->user = User::factory()->create();
     }
 
+    public function testCommentsOfHiddenArticleAreClosedInApi(): void
+    {
+        $article = $this->createArticle();
+        $comment = Comment::factory()->create(['relate_type' => Article::$morphName, 'relate_id' => $article->id, 'user_id' => User::factory()]);
+
+        $this->getJson('/api/comments')->assertOk()->assertJsonPath('data.0.id', $comment->id);
+        $this->getJson('/api/comments/' . $comment->id)->assertOk();
+
+        $article->update(['active' => false]);
+
+        $this->getJson('/api/comments')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/comments/' . $comment->id)->assertNotFound();
+        $this->actingAs($this->user)->getJson('/api/comments/' . $comment->id)->assertOk();
+    }
+
+    public function testHiddenArticleIsOnlyForAuthorAndAdmin(): void
+    {
+        $draft = $this->createArticle();
+        $draft->update(['active' => false, 'draft' => true]);
+        $delayed = $this->createArticle();
+        $delayed->update(['published_at' => now()->addDay()]);
+
+        foreach ([$draft, $delayed] as $article) {
+            $this->getJson('/api/articles/' . $article->id)->assertForbidden();
+            $this->get('/articles/' . $article->slug)->assertForbidden();
+        }
+
+        $this->actingAs(User::factory()->create())->get('/articles/' . $draft->slug)->assertForbidden();
+        $this->actingAs($this->user)->get('/articles/' . $draft->slug)->assertOk();
+        $this->actingAs(User::factory()->create(['level' => User::EDITOR]))->get('/articles/' . $delayed->slug)->assertOk();
+    }
+
     public function testViewIsAvailableForGuests(): void
     {
         $article = $this->createArticle();

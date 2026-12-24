@@ -77,11 +77,13 @@ class TopicEditRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (! Topic::query()->whereKey($this->route('id'))->exists()) {
+        $topic = Topic::query()->whereKey($this->route('id'))->first();
+
+        if (! $topic) {
             abort(404, __('forum::forums.topic_not_exist'));
         }
 
-        $this->firstPost = Post::query()->where('topic_id', $this->route('id'))->orderBy('id')->first();
+        $this->firstPost = $topic->firstAuthorPost();
         $this->vote = Vote::query()->where('topic_id', $this->route('id'))->first();
 
         $this->merge(TopicRequest::cleanAnswers($this));

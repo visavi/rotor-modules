@@ -15,6 +15,7 @@ return [
     'linked'               => 'Account linked successfully',
     'unlinked'             => 'Account unlinked successfully',
     'already_linked_other' => 'This account is already linked to another user',
+    'email_exists'         => 'An account with this email already exists. Log in with your password and link the social network in the settings. If you do not know the password, recover it',
     'no_providers_enabled' => 'No providers enabled',
 
     'email_already_exists'       => 'This email is already registered. Sign in with your password and link the social account in account settings.',

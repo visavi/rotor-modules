@@ -339,4 +339,16 @@ class Topic extends Model
 
         return new HtmlString($this->count_posts . $newPosts);
     }
+
+    /**
+     * Стартовое сообщение темы, если его написал автор темы
+     *
+     * Когда его удалили, самым ранним становится чужой ответ: автору темы он не принадлежит
+     */
+    public function firstAuthorPost(): ?Post
+    {
+        $post = Post::query()->where('topic_id', $this->id)->orderBy('id')->first();
+
+        return $post?->user_id === $this->user_id ? $post : null;
+    }
 }

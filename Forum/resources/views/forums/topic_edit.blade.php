@@ -19,8 +19,11 @@
 @stop
 
 @section('content')
-    <i class="fa fa-pencil-alt"></i> <b>{{ $post->user->getName() }}</b>
-    <small class="section-date text-muted fst-italic">{{ dateFixed($post->created_at) }}</small><br>
+    <i class="fa fa-pencil-alt"></i> <b>{{ $topic->user->getName() }}</b>
+    @if ($post)
+        <small class="section-date text-muted fst-italic">{{ dateFixed($post->created_at) }}</small>
+    @endif
+    <br>
 
     <div class="section-form mb-3 shadow">
         <form action="{{ route('topics.edit', ['id' => $topic->id]) }}" method="post">

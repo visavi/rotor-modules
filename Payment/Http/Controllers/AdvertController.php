@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Modules\Payment\Models\Order;
@@ -64,12 +63,14 @@ class AdvertController extends Controller
             'email'       => $validated['email'],
             'description' => __('payment::payments.payment_order'),
             'renew_id'    => $renewed?->id,
+            // Оплата старой страницы расчёта прошла бы по старой цене
+            'expires_at' => now()->addHour()->getTimestamp(),
         ];
 
         $prices = $this->paymentService->calculateAdvert($advert);
         $advert = array_merge($advert, ['prices' => $prices]);
 
-        $data = Crypt::encrypt($advert);
+        $data = $this->orderService->seal($advert);
 
         $renewUntil = $renewed ? $this->paymentService->renewEnd($renewed, $advert) : null;
 
@@ -84,7 +85,7 @@ class AdvertController extends Controller
         $validated = $request->validated();
 
         try {
-            $data = Crypt::decrypt($validated['data']);
+            $data = $this->orderService->unseal($validated['data']);
 
             if (($data['type'] ?? null) === Order::TYPE_CARD
                 && $error = $this->paymentService->validateCardOrder($data)
@@ -92,6 +93,15 @@ class AdvertController extends Controller
                 $url = empty($data['renew_id']) ? '/payments/card' : '/payments/my/card/renew/' . $data['renew_id'];
 
                 return redirect($url)->withErrors($error);
+            }
+
+            if (($data['type'] ?? null) === Order::TYPE_ADVERT && $error = $this->paymentService->validateAdvertOrder($data)) {
+                return redirect(empty($data['renew_id']) ? '/payments/advert' : '/payments/my/renew/' . $data['renew_id'])->withErrors($error);
+            }
+
+            // Пополнение баланса через эту форму не проходит: у него своя, с расчётом на сервере
+            if (! in_array($data['type'] ?? null, [Order::TYPE_CARD, Order::TYPE_ADVERT], true)) {
+                abort(422);
             }
 
             $order = $this->orderService->createOrder($data);

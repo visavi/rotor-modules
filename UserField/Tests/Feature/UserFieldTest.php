@@ -505,11 +505,11 @@ class UserFieldTest extends ModuleTestCase
      */
     public function testApiProfileKeepsFields(): void
     {
-        $this->user->update(['apikey' => 'api-key-user-field-test']);
+        $this->user->update(['apikey' => str_repeat('a', 32)]);
         $this->createField(UserField::CHECKBOX, ['name' => 'Согласен с правилами', 'required' => true]);
         UserData::factory()->create(['user_id' => $this->user->id, 'field_id' => $this->field->id, 'value' => 'Героев меча и магии']);
 
-        $this->patchJson('/api/user', ['name' => 'Тестовый', 'gender' => User::MALE], ['Authorization' => 'Bearer api-key-user-field-test'])
+        $this->patchJson('/api/user', ['name' => 'Тестовый', 'gender' => User::MALE], ['Authorization' => 'Bearer ' . str_repeat('a', 32)])
             ->assertOk();
 
         $this->assertSame('Героев меча и магии', UserData::query()->where('field_id', $this->field->id)->value('value'));

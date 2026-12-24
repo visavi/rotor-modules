@@ -41,7 +41,7 @@ class DownController extends Controller
     /**
      * Просмотр загрузки
      */
-    public function view(int $id): View
+    public function view(Request $request, int $id): View
     {
         $down = Down::query()
             ->where('id', $id)
@@ -49,6 +49,9 @@ class DownController extends Controller
             ->firstOrFail();
 
         $this->authorize('view', $down);
+
+        // UserLocation не покажет заголовок непроверенной загрузки на странице «Кто где»
+        $request->attributes->set('hidden_page', ! $down->active);
 
         $allowDownload = auth()->check() || setting('down_guest_download');
 
@@ -207,9 +210,10 @@ class DownController extends Controller
     /**
      * Просмотр zip архива
      */
-    public function zip(int $id, int $fid): View
+    public function zip(Request $request, int $id, int $fid): View
     {
         [$down, $file, $archive] = $this->openZipFile($id, $fid);
+        $request->attributes->set('hidden_page', ! $down->active);
 
         // Обход всех записей архива идёт один раз на файл, дальше из кеша
         $flat = ZipMap::entries($file, $archive);
@@ -227,9 +231,10 @@ class DownController extends Controller
     /**
      * Просмотр файла в zip архиве
      */
-    public function zipView(int $id, int $fid, int $zid): View|Response
+    public function zipView(Request $request, int $id, int $fid, int $zid): View|Response
     {
         [$down, $file] = $this->findZipFile($id, $fid);
+        $request->attributes->set('hidden_page', ! $down->active);
 
         // Индексы перебирают боты — известный по карте промах архив не открывает
         if (ZipMap::has($file, $zid) === false) {

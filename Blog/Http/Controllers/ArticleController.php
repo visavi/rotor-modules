@@ -101,7 +101,7 @@ class ArticleController extends Controller
     /**
      * Просмотр статьи
      */
-    public function view(string $slug): View
+    public function view(Request $request, string $slug): View
     {
         $id = Str::before($slug, '-');
 
@@ -109,6 +109,11 @@ class ArticleController extends Controller
             ->where('id', $id)
             ->with('category.parent', 'tags', 'poll', 'files')
             ->firstOrFail();
+
+        $this->authorize('view', $article);
+
+        // UserLocation не покажет заголовок скрытой статьи на странице «Кто где»
+        $request->attributes->set('hidden_page', ! $article->active || ! $article->isPublished());
 
         Reader::countingStat($article);
 
@@ -361,7 +366,8 @@ class ArticleController extends Controller
         $comments = Comment::query()
             ->select('comments.*', 'title', 'count_comments')
             ->where('relate_type', Article::$morphName)
-            ->leftJoin('articles', 'comments.relate_id', 'articles.id')
+            ->join('articles', 'comments.relate_id', 'articles.id')
+            ->where('articles.active', true)
             ->orderByDesc('comments.created_at')
             ->with('user', 'relate', 'poll')
             ->capped()
@@ -411,7 +417,8 @@ class ArticleController extends Controller
             ->select('comments.*', 'title', 'count_comments')
             ->where('relate_type', Article::$morphName)
             ->where('comments.user_id', $user->id)
-            ->leftJoin('articles', 'comments.relate_id', 'articles.id')
+            ->join('articles', 'comments.relate_id', 'articles.id')
+            ->where('articles.active', true)
             ->orderByDesc('comments.created_at')
             ->with('user', 'relate', 'poll')
             ->paginate(setting('comments_per_page'))

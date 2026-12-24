@@ -6,13 +6,13 @@ namespace Modules\Payment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\View\View;
 use Modules\Payment\Models\Order;
 use Modules\Payment\Models\PaidAdvert;
 use Modules\Payment\Requests\CardRequest;
 use Modules\Payment\Requests\MyCardRequest;
 use Modules\Payment\Services\CardImageService;
+use Modules\Payment\Services\OrderService;
 use Modules\Payment\Services\PaymentService;
 
 class CardController extends Controller
@@ -23,6 +23,7 @@ class CardController extends Controller
     public function __construct(
         private readonly PaymentService $paymentService,
         private readonly CardImageService $cardImageService,
+        private readonly OrderService $orderService,
     ) {
         //
     }
@@ -68,7 +69,7 @@ class CardController extends Controller
 
         $card['prices'] = $this->paymentService->calculateCard($card);
 
-        $data = Crypt::encrypt($card);
+        $data = $this->orderService->seal($card);
 
         // Продлеваемая карточка без новой картинки показывается со своей
         $preview = $card;

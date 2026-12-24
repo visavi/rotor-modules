@@ -224,10 +224,13 @@ class ArticleController extends AdminController
 
         $active = $article->active ^ 1;
 
+        // Дата отложенной публикации больше не нужна: с ней открытая раньше срока статья
+        // осталась бы недоступной, а снятую снова опубликовал бы cron
         $article->update([
-            'active'     => $active,
-            'draft'      => false,
-            'created_at' => now(),
+            'active'       => $active,
+            'draft'        => false,
+            'published_at' => null,
+            'created_at'   => now(),
         ]);
 
         if ($active) {

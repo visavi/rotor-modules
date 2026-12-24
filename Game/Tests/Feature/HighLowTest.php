@@ -4,6 +4,7 @@ namespace Modules\Game\Tests\Feature;
 
 use App\Models\User;
 use Modules\Game\Http\Controllers\HighLowController;
+use Modules\Game\Models\GameParty;
 use ReflectionMethod;
 use Tests\ModuleTestCase;
 
@@ -184,6 +185,7 @@ class HighLowTest extends ModuleTestCase
         for ($attempt = 0; $attempt < 100; $attempt++) {
             $this->user->update(['money' => 5000]);
             session()->forget(['highlow', 'highlow_result']);
+            GameParty::query()->delete();
 
             $this->actingAs($this->user)->post('/games/highlow/bet', ['bet' => 100]);
 
@@ -215,6 +217,7 @@ class HighLowTest extends ModuleTestCase
         for ($attempt = 0; $attempt < 60; $attempt++) {
             $this->user->update(['money' => 5000]);
             session()->forget('highlow');
+            GameParty::query()->delete();
 
             $this->actingAs($this->user)->post('/games/highlow/bet', ['bet' => 100]);
 
@@ -245,6 +248,7 @@ class HighLowTest extends ModuleTestCase
         for ($attempt = 0; $attempt < 200; $attempt++) {
             $this->user->update(['money' => 5000]);
             session()->forget('highlow');
+            GameParty::query()->delete();
 
             $this->actingAs($this->user)->post('/games/highlow/bet', ['bet' => 100]);
             $this->actingAs($this->user)->post('/games/highlow/move', ['guess' => 'higher']);
@@ -252,7 +256,7 @@ class HighLowTest extends ModuleTestCase
             $game = session('highlow');
 
             if ($game && ! empty($game['draw'])) {
-                $this->assertSame(1.0, $game['multiplier'], 'Ничья изменила множитель');
+                $this->assertSame(1.0, (float) $game['multiplier'], 'Ничья изменила множитель');
                 $this->assertSame(4900, $this->user->fresh()->money, 'Ничья тронула деньги');
 
                 return;

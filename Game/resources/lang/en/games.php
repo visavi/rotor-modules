@@ -120,7 +120,7 @@ return [
     'safe_try'           => 'Try to crack our safe.',
     'safe_prize'         => 'The safe holds: :money',
     'safe_price'         => 'Each attempt costs you :money',
-    'safe_price_info'    => 'You pay once per 5 attempts. That is to buy the equipment needed for the break-in.',
+    'safe_price_info'    => 'You pay once per 4 attempts. That is to buy the equipment needed for the break-in.',
     'safe_attempts_info' => 'You get :tries tries to guess a code of :length digits.',
     'safe_forward'       => 'If that suits you, then GO AHEAD!',
     'safe_success'       => 'CONGRATULATIONS! THE SAFE HAS BEEN CRACKED!',

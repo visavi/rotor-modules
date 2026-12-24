@@ -6,6 +6,7 @@ namespace Modules\Forum\Http\Resources;
 
 use App\Http\Resources\AuthorResource;
 use App\Http\Resources\FileResource;
+use App\Models\File;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Forum\Models\Post;
@@ -15,6 +16,8 @@ class PostResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $text = absolutizeUrls($this->text);
+
         return [
             'id' => $this->id,
             // Тема — в общих списках сообщений, внутри темы она известна клиенту
@@ -27,7 +30,7 @@ class PostResource extends JsonResource
             // Устарели, оставлены для старых клиентов — данные есть в user
             'login'  => $this->user->login,
             'name'   => $this->user->getName(),
-            'text'   => absolutizeUrls($this->text),
+            'text'   => $text,
             'rating' => $this->rating,
             'vote'   => [
                 'type'  => Post::$morphName,
@@ -35,7 +38,10 @@ class PostResource extends JsonResource
                 'value' => $this->getAttribute('vote'),
                 'own'   => $this->user_id === auth()->id(),
             ],
-            'files'      => FileResource::collection($this->files),
+            'files' => FileResource::collection(
+                // Без картинок из блока, скрытого от гостя: из текста их уже нет
+                $this->files->reject(fn (File $file) => str_contains($this->text, $file->path) && ! str_contains($text, $file->path))->values()
+            ),
             'updated_at' => dateFixed($this->updated_at, 'c', true),
             'created_at' => dateFixed($this->created_at, 'c', true),
         ];

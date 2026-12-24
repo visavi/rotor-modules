@@ -94,7 +94,7 @@ Route::middleware(['web', 'check.admin', 'admin.logger'])
                 Route::get('/{id}/edit', 'editDown')->name('edit');
                 Route::post('/{id}/edit', 'updateDown');
                 Route::get('/new', 'new')->name('new');
-                Route::post('/{id}/publish', 'publish')->name('publish');
+                Route::post('/{id}/publish', 'publish')->middleware('check.admin:admin')->name('publish');
                 Route::delete('/delete/{id}', 'deleteDown')->middleware('check.admin:boss')->name('delete');
             });
 

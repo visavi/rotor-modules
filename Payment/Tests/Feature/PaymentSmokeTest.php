@@ -7,10 +7,10 @@ namespace Modules\Payment\Tests\Feature;
 use App\Models\Message;
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Modules\Payment\Models\Order;
 use Modules\Payment\Models\PaidAdvert;
+use Modules\Payment\Services\OrderService;
 use Modules\Payment\Services\PaymentService;
 use Modules\Payment\Services\YooKassaService;
 use Tests\ModuleTestCase;
@@ -124,7 +124,7 @@ class PaymentSmokeTest extends ModuleTestCase
             ]),
         ]);
 
-        $data = Crypt::encrypt($this->advertData());
+        $data = app(OrderService::class)->seal($this->advertData());
 
         $this->post('/payments/pay', ['data' => $data])
             ->assertRedirect('https://yookassa.test/confirm');
@@ -260,7 +260,24 @@ class PaymentSmokeTest extends ModuleTestCase
                 'bold'  => 30,
                 'names' => 0,
             ],
+            'expires_at' => now()->addHour()->getTimestamp(),
         ];
+    }
+
+    public function testPayRejectsForgedPriceAndExpiredData(): void
+    {
+        $forged = ['prices' => ['total' => 1]] + $this->advertData();
+        $expired = ['expires_at' => now()->subMinute()->getTimestamp()] + $this->advertData();
+        $balance = ['type' => Order::TYPE_BALANCE, 'coins' => 1000000] + $this->advertData();
+
+        foreach ([$forged, $expired, $balance] as $data) {
+            $this->post('/payments/pay', ['data' => app(OrderService::class)->seal($data)]);
+        }
+
+        // Сериализованный объект не распаковывается
+        $this->post('/payments/pay', ['data' => encrypt(new \stdClass())])->assertSessionHasErrors();
+
+        $this->assertDatabaseCount('orders', 0);
     }
 
     public function testMyAdvertsGuestForbidden(): void

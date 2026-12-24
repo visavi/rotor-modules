@@ -7,6 +7,7 @@ namespace Modules\SocialAuth\Tests\Feature;
 use App\Models\BlackList;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\UserService;
 use App\Support\Hook;
 use App\Support\Registry;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -181,6 +182,8 @@ class RegistrationTest extends ModuleTestCase
             'provider_id' => 'G-100',
             'token'       => 'old',
         ]);
+        // Токен зашифрован прежним APP_KEY: после смены ключа его не прочитать
+        Social::query()->whereKey($social->id)->toBase()->update(['token' => 'other-key']);
 
         $countBefore = User::query()->count();
 
@@ -202,8 +205,31 @@ class RegistrationTest extends ModuleTestCase
         $this->assertNotNull($social->fresh()->last_login_at, 'Вход через провайдера отмечается в last_login_at');
     }
 
+    public function testUnconfirmedEmailIsNotAutolinked(): void
+    {
+        // Почту на сайте не подтверждают: аккаунт на чужой адрес мог завести кто угодно
+        $this->overrideSetting('email_mode', UserService::EMAIL_REQUIRED);
+        $user = User::factory()->create(['email' => 'link@example.com']);
+
+        Http::fake([
+            'oauth2.googleapis.com/token*'           => Http::response(['access_token' => 'tok']),
+            'www.googleapis.com/oauth2/v2/userinfo*' => Http::response([
+                'id'             => 'G-777',
+                'email'          => 'link@example.com',
+                'verified_email' => true,
+                'name'           => 'Linker',
+            ]),
+        ]);
+
+        $this->hitCallback('google')->assertRedirect('/login');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('socials', ['user_id' => $user->id]);
+    }
+
     public function testAutolinkByEmail(): void
     {
+        $this->overrideSetting('email_mode', UserService::EMAIL_CONFIRM);
         $user = User::factory()->create(['email' => 'link@example.com']);
         $countBefore = User::query()->count();
 

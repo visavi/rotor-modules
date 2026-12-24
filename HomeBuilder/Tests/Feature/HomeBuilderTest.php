@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Modules\HomeBuilder\Models\Block;
+use Modules\HomeBuilder\Support\Entry;
 use Tests\ModuleTestCase;
 
 class HomeBuilderTest extends ModuleTestCase
@@ -65,6 +66,15 @@ class HomeBuilderTest extends ModuleTestCase
         }
 
         parent::tearDown();
+    }
+
+    public function testExcerptSkipsHiddenBlock(): void
+    {
+        $excerpt = new \ReflectionMethod(Entry::class, 'excerpt');
+
+        // И для вошедшего: блок кэшируется один на всех
+        $this->actingAs(User::factory()->create());
+        $this->assertSame('До После', $excerpt->invoke(null, '<p>До</p><div class="hidden"><div>Секрет</div></div><p>После</p>'));
     }
 
     public function testHomepageShowsActiveBlocksInOrder(): void

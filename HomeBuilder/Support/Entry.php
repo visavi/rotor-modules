@@ -80,9 +80,13 @@ final readonly class Entry
 
     /**
      * Анонс: текст без разметки одной строкой
+     *
+     * Скрытое от гостей вырезается всем: блок кэшируется, и анонс, собранный
+     * для вошедшего, увидел бы гость
      */
     private static function excerpt(string $html): string
     {
+        $html = (string) preg_replace('#<div class="hidden">(?<body>(?:[^<]++|<(?!/?div\b)|<div\b[^>]*>(?&body)</div>)*+)</div>#s', '', $html);
         $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $html)))));
 
         return Str::limit($text, self::EXCERPT);

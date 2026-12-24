@@ -253,7 +253,7 @@ class TopicController extends Controller
         $topic = Topic::query()->findOrFail($id);
         $this->authorize('update', $topic);
 
-        $post = Post::query()->where('topic_id', $topic->id)->orderBy('id')->first();
+        $post = $topic->firstAuthorPost();
         $vote = Vote::query()->where('topic_id', $topic->id)->first();
 
         if ($vote) {

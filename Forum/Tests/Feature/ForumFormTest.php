@@ -57,6 +57,30 @@ class ForumFormTest extends ModuleTestCase
         $this->forum = Forum::factory()->create(['title' => 'Общий форум']);
     }
 
+    public function testApiHidesImageOfHiddenBlockFromGuest(): void
+    {
+        $topic = Topic::factory()->create(['forum_id' => $this->forum->id, 'user_id' => $this->user->id]);
+        $post = Post::factory()->create(['topic_id' => $topic->id, 'user_id' => $this->user->id, 'text' => '<div class="hidden"><img src="/uploads/secret.jpg" alt=""></div>']);
+        File::factory()->create(['relate_type' => Post::$morphName, 'relate_id' => $post->id, 'path' => '/uploads/secret.jpg', 'extension' => 'jpg']);
+
+        $this->getJson('/api/topics/' . $topic->id)->assertOk()->assertDontSee('secret.jpg');
+        $this->getJson('/api/topics/' . $topic->id, ['Authorization' => 'Bearer ' . $this->user->apikey])->assertOk()->assertSee('secret.jpg');
+    }
+
+    public function testTopicAuthorCannotRewriteReplyWhenFirstPostIsDeleted(): void
+    {
+        $topic = Topic::factory()->create(['forum_id' => $this->forum->id, 'user_id' => $this->user->id, 'title' => 'Прежняя тема']);
+        $reply = Post::factory()->create(['topic_id' => $topic->id, 'user_id' => User::factory(), 'text' => '<p>Чужой ответ</p>']);
+
+        $this->actingAs($this->user)->get('/topics/' . $topic->id . '/edit')->assertOk()->assertDontSee('Чужой ответ');
+        $this->actingAs($this->user)
+            ->post('/topics/' . $topic->id . '/edit', ['title' => 'Исправленная тема', 'text' => '<p>Подменённый текст</p>'])
+            ->assertSessionHas('success');
+
+        $this->assertSame('Исправленная тема', $topic->fresh()->title);
+        $this->assertStringContainsString('Чужой ответ', $reply->fresh()->text);
+    }
+
     public function testTopicIsCreatedWithVote(): void
     {
         $this->actingAs($this->user)

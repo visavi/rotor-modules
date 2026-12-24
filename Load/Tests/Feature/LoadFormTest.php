@@ -2,6 +2,7 @@
 
 namespace Modules\Load\Tests\Feature;
 
+use App\Models\Comment;
 use App\Models\File;
 use App\Models\Flood;
 use App\Models\User;
@@ -41,6 +42,21 @@ class LoadFormTest extends ModuleTestCase
 
         $this->user = User::factory()->create(['apikey' => Str::random(32)]);
         $this->category = Load::factory()->create(['parent_id' => 0, 'name' => 'Программы', 'sort' => 1]);
+    }
+
+    public function testCommentsOfHiddenDownAreNotListed(): void
+    {
+        $down = $this->createDown(['active' => 1]);
+        Comment::factory()->create(['relate_type' => Down::$morphName, 'relate_id' => $down->id, 'user_id' => $this->user->id, 'text' => 'Комментарий снятой']);
+        $this->actingAs($this->user);
+
+        foreach (['downs.new-comments', 'downs.active-comments'] as $route) {
+            $down->update(['active' => 1]);
+            $this->get(route($route))->assertOk()->assertSee('Комментарий снятой');
+
+            $down->update(['active' => 0]);
+            $this->get(route($route))->assertOk()->assertDontSee('Комментарий снятой');
+        }
     }
 
     public function testDownIsCreatedWithPendingFile(): void

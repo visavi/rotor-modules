@@ -16,16 +16,19 @@ use Illuminate\View\View;
 class SafeController extends Controller
 {
     /**
-     * Цена пяти попыток и награда за вскрытый сейф
+     * Цена партии и награда за вскрытый сейф
+     *
+     * При точной игре сейф вскрывается примерно в 57% партий,
+     * поэтому приз не больше 170% цены: иначе монеты добываются перебором
      */
     public const PRICE = 100;
-    public const PRIZE = 250;
+    public const PRIZE = 160;
 
     /**
      * Длина шифра и число попыток
      */
     public const LENGTH = 5;
-    public const TRIES = 5;
+    public const TRIES = 4;
 
     /**
      * Метки подсказки

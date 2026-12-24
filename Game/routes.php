@@ -13,6 +13,7 @@ use Modules\Game\Http\Controllers\MinerController;
 use Modules\Game\Http\Controllers\RouletteController;
 use Modules\Game\Http\Controllers\SafeController;
 use Modules\Game\Http\Controllers\ThimbleController;
+use Modules\Game\Http\Middleware\LockParty;
 
 /* Игры */
 Route::middleware('web')
@@ -20,7 +21,7 @@ Route::middleware('web')
     ->group(function () {
         Route::get('/', [IndexController::class, 'index'])->name('games.index');
 
-        Route::middleware('check.user')->group(function () {
+        Route::middleware(['check.user', LockParty::class])->group(function () {
             Route::get('/dices', [DiceController::class, 'index'])->name('games.dices');
             Route::post('/dices/roll', [DiceController::class, 'roll'])->name('games.dices.roll');
 

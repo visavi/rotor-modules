@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Support\Hook;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -19,6 +18,7 @@ use Modules\Payment\Console\CleanCardImages;
 use Modules\Payment\Models\Order;
 use Modules\Payment\Models\PaidAdvert;
 use Modules\Payment\Services\CardImageService;
+use Modules\Payment\Services\OrderService;
 use Modules\Payment\Services\PaymentService;
 use Modules\Payment\Services\YooKassaService;
 use Tests\ModuleTestCase;
@@ -168,7 +168,7 @@ class PaidCardTest extends ModuleTestCase
 
     public function testCardPayGuestRejected(): void
     {
-        $this->post('/payments/pay', ['data' => Crypt::encrypt($this->cardData())])
+        $this->post('/payments/pay', ['data' => app(OrderService::class)->seal($this->cardData())])
             ->assertRedirect('/payments/card');
 
         $this->assertDatabaseCount('orders', 0);
@@ -180,7 +180,7 @@ class PaidCardTest extends ModuleTestCase
         $this->createCard(attributes: ['place' => PaidAdvert::CARD_FEED_MIDDLE]);
 
         $this->actingAs(User::factory()->create())
-            ->post('/payments/pay', ['data' => Crypt::encrypt($this->cardData())])
+            ->post('/payments/pay', ['data' => app(OrderService::class)->seal($this->cardData())])
             ->assertRedirect('/payments/card')
             ->assertSessionHasErrors();
 
@@ -192,7 +192,7 @@ class PaidCardTest extends ModuleTestCase
         $this->setSettings(['payment_price_card_feed_middle' => 40]);
 
         $this->actingAs(User::factory()->create())
-            ->post('/payments/pay', ['data' => Crypt::encrypt($this->cardData())])
+            ->post('/payments/pay', ['data' => app(OrderService::class)->seal($this->cardData())])
             ->assertRedirect('/payments/card')
             ->assertSessionHasErrors();
 
@@ -202,7 +202,7 @@ class PaidCardTest extends ModuleTestCase
     public function testCardPayRejectsExpiredPayload(): void
     {
         $this->actingAs(User::factory()->create())
-            ->post('/payments/pay', ['data' => Crypt::encrypt($this->cardData(['expires_at' => now()->subMinute()->timestamp]))])
+            ->post('/payments/pay', ['data' => app(OrderService::class)->seal($this->cardData(['expires_at' => now()->subMinute()->timestamp]))])
             ->assertRedirect('/payments/card')
             ->assertSessionHasErrors();
 
@@ -349,7 +349,7 @@ class PaidCardTest extends ModuleTestCase
         ]);
 
         $this->actingAs(User::factory()->create())
-            ->post('/payments/pay', ['data' => Crypt::encrypt($this->cardData())])
+            ->post('/payments/pay', ['data' => app(OrderService::class)->seal($this->cardData())])
             ->assertRedirect('https://yookassa.test/confirm');
 
         $this->assertDatabaseHas('orders', ['payment_id' => 'pay-card', 'type' => Order::TYPE_CARD, 'amount' => 150]);
