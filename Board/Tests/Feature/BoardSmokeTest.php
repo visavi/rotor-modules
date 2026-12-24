@@ -23,6 +23,24 @@ class BoardSmokeTest extends ModuleTestCase
         $this->user = User::factory()->create();
     }
 
+    public function testPhoneOfExpiredItemIsHidden(): void
+    {
+        $item = $this->createItem('+79121234567');
+        $item->update(['expires_at' => now()->subDay()]);
+
+        $this->postJson(route('items.phone', ['id' => $item->id]))->assertNotFound();
+        $this->get($item->getViewUrl())->assertOk()->assertDontSee(route('items.phone', ['id' => $item->id]));
+
+        // Лента кеширует модели: срок мог выйти уже в кеше
+        $config = require base_path('modules/Board/module.php');
+        $feed = $config['models'][Item::class]['feed']['api'];
+        $this->actingAs(User::factory()->create());
+        $this->assertNull($feed($item)['phone']);
+
+        $this->actingAs(User::query()->findOrFail($item->user_id))
+            ->postJson(route('items.phone', ['id' => $item->id]))->assertOk();
+    }
+
     public function testIndex(): void
     {
         $this->get(route('boards.index'))->assertOk();

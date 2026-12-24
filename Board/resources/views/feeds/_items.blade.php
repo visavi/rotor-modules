@@ -42,7 +42,7 @@
     </div>
 
     <div class="section-body">
-        @if ($post->phone)
+        @if ($post->isPhoneVisible())
             <p class="card-text">
                 @include('board::boards/_phone', ['item' => $post])
             </p>

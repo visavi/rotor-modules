@@ -210,6 +210,15 @@ class Item extends Model
     }
 
     /**
+     * Можно ли показать телефон: у снятого и истёкшего объявления — только автору и администрации
+     */
+    public function isPhoneVisible(): bool
+    {
+        return $this->phone
+            && ($this->expires_at->gt(now()) || isAdmin() || (auth()->check() && auth()->id() === $this->user_id));
+    }
+
+    /**
      * Scope a query to only include active records.
      */
     #[Scope]

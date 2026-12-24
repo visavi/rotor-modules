@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Surprise\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Modules\Surprise\Models\Surprise;
 
 class SurpriseController extends Controller
@@ -29,37 +31,42 @@ class SurpriseController extends Controller
             abort(403, __('surprise::surprise.date_receipt'));
         }
 
-        $existSurprise = Surprise::query()
-            ->where('user_id', $user->id)
-            ->where('year', $year)
-            ->first();
+        // Дальше по очереди: одновременные запросы получали подарок каждый
+        $text = DB::transaction(function () use ($user, $year, $money, $point, $rating): string {
+            $user = User::query()->lockForUpdate()->findOrFail($user->id);
 
-        if ($existSurprise) {
-            abort(403, __('surprise::surprise.already_received'));
-        }
+            $existSurprise = Surprise::query()
+                ->where('user_id', $user->id)
+                ->where('year', $year)
+                ->first();
 
-        if ($user->point >= 50) {
-            $user->increment('point', $point);
-        } else {
-            $point = 0;
-        }
+            if ($existSurprise) {
+                abort(403, __('surprise::surprise.already_received'));
+            }
 
-        $user->increment('money', $money);
-        $user->increment('posrating', $rating);
-        $user->update(['rating' => $user->posrating - $user->negrating]);
+            if ($user->point >= 50) {
+                $user->increment('point', $point);
+            } else {
+                $point = 0;
+            }
 
-        // Фиксируем выдачу за этот год — иначе проверка existSurprise всегда пуста
-        Surprise::query()->create([
-            'user_id' => $user->id,
-            'year'    => $year,
-        ]);
+            $user->increment('money', $money);
+            $user->increment('posrating', $rating);
+            $user->update(['rating' => $user->posrating - $user->negrating]);
 
-        $text = __('surprise::surprise.notice_text', [
-            'year'   => $year,
-            'point'  => plural($point, setting('scorename')),
-            'money'  => plural($money, setting('moneyname')),
-            'rating' => $rating,
-        ]);
+            // Фиксируем выдачу за этот год — иначе проверка existSurprise всегда пуста
+            Surprise::query()->create([
+                'user_id' => $user->id,
+                'year'    => $year,
+            ]);
+
+            return __('surprise::surprise.notice_text', [
+                'year'   => $year,
+                'point'  => plural($point, setting('scorename')),
+                'money'  => plural($money, setting('moneyname')),
+                'rating' => $rating,
+            ]);
+        });
 
         $user->sendMessage(null, $text);
 

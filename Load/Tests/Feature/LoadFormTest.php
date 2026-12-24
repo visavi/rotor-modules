@@ -44,6 +44,19 @@ class LoadFormTest extends ModuleTestCase
         $this->category = Load::factory()->create(['parent_id' => 0, 'name' => 'Программы', 'sort' => 1]);
     }
 
+    public function testFilesOfVerifiedDownAreLockedForAuthor(): void
+    {
+        $down = $this->createDown(['active' => 1]);
+        $file = $this->file($down->id);
+        $payload = ['type' => Down::$morphName, 'id' => $file->id];
+
+        $this->actingAs($this->user)->postJson('/ajax/file/delete', $payload)->assertForbidden();
+        $this->postJson('/ajax/file/upload', ['id' => $down->id, 'file' => UploadedFile::fake()->create('new.zip', 1)] + $payload)->assertForbidden();
+
+        $down->update(['active' => 0]);
+        $this->postJson('/ajax/file/delete', $payload)->assertOk();
+    }
+
     public function testCommentsOfHiddenDownAreNotListed(): void
     {
         $down = $this->createDown(['active' => 1]);

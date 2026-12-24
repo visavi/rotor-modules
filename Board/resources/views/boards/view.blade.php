@@ -78,7 +78,7 @@
         @endif
 
         @php($canContact = $item->user->id && auth()->id() !== $item->user->id)
-        @if ($item->phone || $canContact)
+        @if ($item->isPhoneVisible() || $canContact)
             <div class="d-flex flex-wrap align-items-center gap-3 my-3">
                 @if ($canContact)
                     <a class="btn btn-primary" href="{{ route('messages.talk', ['login' => $item->user->login]) }}">
@@ -86,7 +86,7 @@
                     </a>
                 @endif
 
-                @if ($item->phone)
+                @if ($item->isPhoneVisible())
                     <span class="fs-5">@include('board::boards/_phone', ['button' => true])</span>
                 @endif
             </div>

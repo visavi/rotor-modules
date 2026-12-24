@@ -8,7 +8,7 @@ use Modules\Board\Models\Item;
 return [
     'name'        => 'Объявления',
     'description' => 'Доска объявлений по категориям с ценой, телефоном, фотографиями и сроком размещения',
-    'version'     => '1.7.0',
+    'version'     => '1.7.1',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',
@@ -22,7 +22,7 @@ return [
                 'with'  => ['user', 'files', 'category.parent'],
                 'view'  => 'board::feeds/_items',
                 'scope' => fn ($query) => $query->where('active', true)->where('expires_at', '>', now()),
-                'api'   => fn (Item $post): array => ['price' => $post->price, 'phone' => auth()->check() ? $post->phone : null],
+                'api'   => fn (Item $post): array => ['price' => $post->price, 'phone' => auth()->check() && $post->isPhoneVisible() ? $post->phone : null],
             ],
             'upload' => 'media',
             // Только живые объявления: скрытые и просроченные не считаем

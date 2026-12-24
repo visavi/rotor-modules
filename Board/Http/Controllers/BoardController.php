@@ -133,7 +133,7 @@ class BoardController extends Controller
     {
         $item = Item::query()->find($id);
 
-        if (! $item?->phone) {
+        if (! $item?->isPhoneVisible()) {
             return response()->json(['success' => false, 'message' => __('board::boards.item_not_exist')], 404);
         }
 
