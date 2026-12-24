@@ -72,7 +72,7 @@
         </button>
     @endif
 
-    @if ($article->exists && ! $article->active)
+    @if ($article->exists && ! $article->active && (isAdmin() || ! $article->awaitsReview()))
         <button type="submit" class="btn btn-success" name="action" value="publish">
             {{ __('main.publish') }}
         </button>

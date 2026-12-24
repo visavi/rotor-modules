@@ -843,4 +843,36 @@ class PaymentSmokeTest extends ModuleTestCase
             'data'        => $data,
         ], $attributes));
     }
+
+    public function testLatePaymentIsFulfilledOnClosedSite(): void
+    {
+        $this->overrideSetting('closedsite', 2);
+        $order = $this->createOrder(['created_at' => now()->subDays(3)]);
+
+        Http::fake(['api.yookassa.ru/v3/payments/pay-123' => Http::response([
+            'id'     => 'pay-123',
+            'status' => YooKassaService::SUCCEEDED,
+        ])]);
+
+        $this->post('/payments/webhook', [
+            'event'  => 'payment.succeeded',
+            'object' => ['id' => 'pay-123'],
+        ])->assertOk();
+
+        $this->assertSame(YooKassaService::SUCCEEDED, $order->fresh()->status);
+        $this->assertDatabaseCount('paid_adverts', 1);
+    }
+
+    public function testWebhookWithBadIdIsRejected(): void
+    {
+        $this->post('/payments/webhook', ['event' => 'x', 'object' => ['id' => str_repeat('a', 37)]])->assertStatus(400);
+        $this->post('/payments/webhook', ['event' => 'x', 'object' => ['id' => ['a']]])->assertStatus(400);
+    }
+
+    public function testStatusLinkExpiresInDay(): void
+    {
+        $order = $this->createOrder(['created_at' => now()->subDays(2)]);
+
+        $this->get('/payments/status?token=' . $order->token)->assertNotFound();
+    }
 }

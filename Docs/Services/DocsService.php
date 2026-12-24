@@ -38,7 +38,7 @@ class DocsService
     {
         $md = preg_replace('/<a\s+name="([\w-]+)"\s*><\/a>/i', self::ANCHOR_TOKEN . '$1@@', $raw) ?? $raw;
 
-        $html = Str::of($md)->markdown(['html_input' => 'strip'])->toString();
+        $html = Str::of($md)->markdown(['html_input' => 'strip', 'allow_unsafe_links' => false])->toString();
 
         $html = preg_replace(
             '/(?:<p>)?' . preg_quote(self::ANCHOR_TOKEN, '/') . '([\w-]+)@@(?:<\/p>)?/',

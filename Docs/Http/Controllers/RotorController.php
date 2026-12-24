@@ -79,7 +79,7 @@ class RotorController extends Controller
      */
     public function modules(Request $request): View
     {
-        $modules = $this->collectModules((bool) $request->input('refresh'));
+        $modules = $this->collectModules($this->isRefresh($request));
 
         return view('docs::modules', compact('modules'));
     }
@@ -92,7 +92,7 @@ class RotorController extends Controller
      */
     public function module(Request $request, string $module): View
     {
-        $modules = $this->collectModules((bool) $request->input('refresh'));
+        $modules = $this->collectModules($this->isRefresh($request));
 
         if (! isset($modules[$module])) {
             abort(404, __('docs::rotor.module_not_found'));
@@ -102,6 +102,34 @@ class RotorController extends Controller
         $name = $module;
 
         return view('docs::module', compact('info', 'name'));
+    }
+
+    /**
+     * Опросить реестры заново: запрос держит процесс до ответа всех реестров, поэтому только администрации
+     */
+    private function isRefresh(Request $request): bool
+    {
+        return $request->boolean('refresh') && isAdmin();
+    }
+
+    /**
+     * Убирает из данных реестра ссылки не на http(s): javascript: сработал бы по клику посетителя
+     */
+    private function withSafeLinks(array $module): array
+    {
+        $isSafe = static fn (mixed $url): bool => is_string($url) && preg_match('~^https?://~i', $url) === 1;
+
+        foreach (['homepage', 'download_url'] as $field) {
+            if (isset($module[$field]) && ! $isSafe($module[$field])) {
+                unset($module[$field]);
+            }
+        }
+
+        if (isset($module['screenshots'])) {
+            $module['screenshots'] = array_filter((array) $module['screenshots'], $isSafe);
+        }
+
+        return $module;
     }
 
     /**
@@ -133,7 +161,8 @@ class RotorController extends Controller
                     continue;
                 }
 
-                $versions = $module['versions'] ?? [];
+                $module = $this->withSafeLinks($module);
+                $versions = array_map($this->withSafeLinks(...), $module['versions'] ?? []);
 
                 $modules[$name] = array_merge(
                     array_diff_key($module, ['versions' => true]),

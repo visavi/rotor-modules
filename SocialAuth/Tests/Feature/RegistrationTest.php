@@ -664,4 +664,25 @@ class RegistrationTest extends ModuleTestCase
         $this->assertDatabaseMissing('socials', ['user_id' => $user->id]);
         $this->assertDatabaseHas('socials', ['user_id' => $other->id]);
     }
+
+    public function testAnswerWithoutIdIsRejected(): void
+    {
+        $user = User::factory()->create();
+        Social::query()->create(['user_id' => $user->id, 'provider' => 'vk', 'provider_id' => '', 'token' => 'x']);
+
+        // Ошибка с кодом 200: с пустым id гость попал бы в чужой аккаунт
+        Http::fake([
+            '*user_info*' => Http::response(['error' => 'invalid_token']),
+            '*'           => Http::response(['access_token' => 'tok', 'id' => null]),
+        ]);
+
+        foreach (['vk', 'google', 'github', 'yandex'] as $provider) {
+            $this->withSession(['oauth_state' => 'st', 'oauth_code_verifier' => 'v'])
+                ->get("/auth/{$provider}/callback?state=st&code=authcode&device_id=d")
+                ->assertRedirect('login')
+                ->assertSessionHas('danger', __('social_auth::social_auth.provider_error'));
+
+            $this->assertGuest();
+        }
+    }
 }

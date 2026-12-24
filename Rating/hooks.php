@@ -3,14 +3,11 @@
 use App\Models\User;
 use App\Support\Hook;
 use App\Support\Registry;
-use Modules\Rating\Models\Rating;
+use Modules\Rating\Services\RatingService;
 
 // Удаление голосов при удалении пользователя
 Registry::onDeleteUser(function (User $user): void {
-    Rating::query()
-        ->where('user_id', $user->id)
-        ->orWhere('recipient_id', $user->id)
-        ->delete();
+    app(RatingService::class)->deleteUserVotes($user);
 });
 
 // Плитка репутации в шапке анкеты, рядом с баллами и монетами

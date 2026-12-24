@@ -70,7 +70,7 @@ class GithubProvider extends AbstractOAuthProvider
     protected function mapUser(array $data): array
     {
         return [
-            'id'    => (string) $data['id'],
+            'id'    => (string) ($data['id'] ?? ''),
             'email' => $data['email'] ?? null,
             'name'  => $data['login'] ?? $data['name'] ?? null,
         ];

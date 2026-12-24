@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Modules\Rating\Http\Requests\RatingRequest;
 use Modules\Rating\Models\Rating;
+use Modules\Rating\Services\RatingService;
 
 class RatingController extends Controller
 {
@@ -101,7 +102,7 @@ class RatingController extends Controller
     /**
      *  Удаление истории
      */
-    public function delete(Request $request): JsonResponse
+    public function delete(Request $request, RatingService $ratings): JsonResponse
     {
         if (! $request->ajax()) {
             return response()->json([
@@ -126,7 +127,7 @@ class RatingController extends Controller
             ], 422);
         }
 
-        Rating::query()->find($id)?->delete();
+        $ratings->delete($id);
 
         return response()->json([
             'success' => true,

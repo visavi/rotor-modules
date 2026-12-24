@@ -84,9 +84,8 @@ class ActiveController extends Controller
             ], 404);
         }
 
+        // Счётчики темы и раздела уменьшает PostObserver
         $post->delete();
-        $post->topic->decrement('count_posts');
-        $post->topic->forum->decrement('count_posts');
 
         return response()->json([
             'success' => true,

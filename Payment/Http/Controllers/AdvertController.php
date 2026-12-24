@@ -121,7 +121,7 @@ class AdvertController extends Controller
     public function status(Request $request): View
     {
         $token = $request->input('token');
-        $order = is_string($token) ? $this->orderService->getOrderByField('token', $token) : null;
+        $order = is_string($token) ? $this->orderService->findByToken($token) : null;
 
         if (! $order) {
             abort(404, __('payment::payments.payment_not_found'));

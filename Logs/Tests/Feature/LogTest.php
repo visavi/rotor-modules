@@ -88,4 +88,11 @@ class LogTest extends ModuleTestCase
         $this->assertSame(1, Log::query()->count());
         $this->assertSame('/admin/fresh', Log::query()->value('request'));
     }
+
+    public function testRejectedRequestOfUserIsNotLogged(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/admin/spam')->assertForbidden();
+
+        $this->assertSame(0, Log::query()->count());
+    }
 }

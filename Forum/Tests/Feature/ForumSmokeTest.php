@@ -396,4 +396,18 @@ class ForumSmokeTest extends ModuleTestCase
         $this->assertDatabaseMissing('bookmarks', ['topic_id' => $topic->id]);
         $this->assertDatabaseMissing('voteanswer', ['vote_id' => $vote->id]);
     }
+
+    public function testDeleteFromUserPostsLowersCountersOnce(): void
+    {
+        [$topic, $posts] = $this->createTopicWithPosts(3);
+        $topic->update(['count_posts' => 3]);
+        $topic->forum->update(['count_posts' => 3]);
+
+        $this->actingAs(User::factory()->create(['level' => User::ADMIN]))
+            ->deleteJson(route('forums.active-delete', ['id' => $posts[2]->id]))
+            ->assertOk();
+
+        $this->assertSame(2, $topic->fresh()->count_posts);
+        $this->assertSame(2, $topic->forum->fresh()->count_posts);
+    }
 }

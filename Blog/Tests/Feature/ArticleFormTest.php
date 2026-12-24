@@ -283,6 +283,49 @@ class ArticleFormTest extends ModuleTestCase
         $this->assertFalse($draft->active);
     }
 
+    public function testAuthorCannotRestoreUnpublishedArticle(): void
+    {
+        $article = $this->createArticle(['active' => 1]);
+        $admin = User::factory()->create(['level' => User::ADMIN]);
+
+        $this->actingAs($admin)->post('/admin/articles/' . $article->id . '/publish')->assertRedirect();
+        $this->assertTrue($article->fresh()->awaitsReview());
+
+        $url = '/articles/' . $article->id . '/edit';
+        $this->actingAs($this->user)->get($url)->assertOk()->assertDontSee('value="publish"', false);
+        $this->post($url, ['action' => 'publish'] + $this->payload())->assertSessionHasNoErrors();
+        $this->assertFalse($article->fresh()->active);
+
+        // Администрация возвращает статью как раньше
+        $this->actingAs($admin)->post('/admin/articles/' . $article->id . '/publish')->assertRedirect();
+        $this->assertTrue($article->fresh()->active);
+    }
+
+    public function testAuthorEditKeepsDelayedPublication(): void
+    {
+        $date = now()->addDay()->startOfMinute();
+        $article = $this->createArticle(['active' => 0, 'published_at' => $date]);
+        $url = '/articles/' . $article->id . '/edit';
+
+        $this->actingAs($this->user)->post($url, $this->payload())->assertSessionHasNoErrors();
+        $this->assertFalse($article->fresh()->active);
+        $this->assertTrue($date->equalTo($article->fresh()->published_at));
+
+        $this->post($url, ['action' => 'publish'] + $this->payload())->assertSessionHasNoErrors();
+        $this->assertTrue($article->fresh()->active);
+        $this->assertNull($article->fresh()->published_at);
+    }
+
+    public function testEditOfPublishedArticleKeepsItActive(): void
+    {
+        // Дата осталась от отложенной публикации, которая уже прошла
+        $article = $this->createArticle(['active' => 1, 'published_at' => now()->subDay()]);
+
+        $this->actingAs($this->user)->post('/articles/' . $article->id . '/edit', $this->payload())->assertSessionHasNoErrors();
+
+        $this->assertTrue($article->fresh()->active);
+    }
+
     private function payload(): array
     {
         return [

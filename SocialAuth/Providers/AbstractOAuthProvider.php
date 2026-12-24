@@ -97,7 +97,14 @@ abstract class AbstractOAuthProvider
             throw new RuntimeException('OAuth user request failed: ' . $response->body());
         }
 
-        return $this->mapUser($response->json());
+        $user = $this->mapUser((array) $response->json());
+
+        // Ошибка с кодом 200 приходит без id: с пустым все такие входы попали бы в один аккаунт
+        if ($user['id'] === '') {
+            throw new RuntimeException('OAuth user response without id');
+        }
+
+        return $user;
     }
 
     /**

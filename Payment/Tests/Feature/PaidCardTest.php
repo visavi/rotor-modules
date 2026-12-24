@@ -754,7 +754,20 @@ class PaidCardTest extends ModuleTestCase
         $used = $this->makeImageFile('used');
         $orphan = $this->makeImageFile('orphan');
         $fresh = $this->makeImageFile('fresh');
+        $awaiting = $this->makeImageFile('awaiting');
+        $canceled = $this->makeImageFile('canceled');
         $this->createCard(attributes: ['image' => $used]);
+
+        // Оплату могут подтвердить и позже чем через сутки
+        foreach (['awaiting' => YooKassaService::PENDING, 'canceled' => YooKassaService::CANCELED] as $name => $status) {
+            Order::factory()->create([
+                'type'       => Order::TYPE_CARD,
+                'status'     => $status,
+                'data'       => $this->cardData(['image' => ${$name}]),
+                'created_at' => now()->subDays(2),
+            ]);
+            touch(public_path(${$name}), now()->subDays(2)->getTimestamp());
+        }
 
         touch(public_path($used), now()->subDays(2)->getTimestamp());
         touch(public_path($orphan), now()->subDays(2)->getTimestamp());
@@ -764,6 +777,8 @@ class PaidCardTest extends ModuleTestCase
 
         $this->assertFileExists(public_path($used));
         $this->assertFileDoesNotExist(public_path($orphan));
+        $this->assertFileExists(public_path($awaiting));
+        $this->assertFileDoesNotExist(public_path($canceled));
         $this->assertFileExists(public_path($fresh));
     }
 

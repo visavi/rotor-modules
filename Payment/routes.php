@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Modules\Payment\Http\Controllers\AdvertController;
 use Modules\Payment\Http\Controllers\BalanceController;
@@ -10,14 +9,17 @@ use Modules\Payment\Http\Controllers\PaidAdvertController;
 use Modules\Payment\Http\Controllers\PaymentController;
 use Modules\Payment\Http\Controllers\PaymentSettingController;
 
+/* Уведомления ЮКассы — вне группы web: закрытый сайт и автобан по частоте запросов не давали
+   зачислить оплату. Подделать уведомление нельзя, статус платежа спрашивается у самой ЮКассы.
+   Свой лимит — от заполнения лога; на отказ ЮКасса пришлёт уведомление ещё раз */
+Route::post('/payments/webhook', [PaymentController::class, 'webhook'])
+    ->middleware('throttle:300,1')
+    ->name('payments.webhook');
+
 /*  Платежи */
 Route::middleware('web')
     ->prefix('payments')
     ->group(function () {
-        Route::post('/webhook', [PaymentController::class, 'webhook'])
-            ->withoutMiddleware(PreventRequestForgery::class)
-            ->name('payments.webhook');
-
         Route::get('/advert', [AdvertController::class, 'index'])->name('payments.advert');
         Route::post('/calculate', [AdvertController::class, 'calculate'])->name('payments.calculate');
         Route::post('/pay', [AdvertController::class, 'pay'])->name('payments.pay');

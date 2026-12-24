@@ -165,6 +165,22 @@ class ArticleWriteApiTest extends ModuleTestCase
         $this->assertDatabaseHas('articles', ['id' => $article->id, 'draft' => 0, 'active' => 1]);
     }
 
+    public function testUnpublishedArticleIsNotRestoredByAuthor(): void
+    {
+        $article = $this->createArticle($this->user->id);
+        $article->update(['draft' => 0, 'active' => 0]);
+
+        $this->patchJson('/api/articles/' . $article->id, [
+            'category_id' => $this->category->id,
+            'title'       => 'Статья про телефоны',
+            'text'        => 'Текст статьи про телефоны',
+            'tags'        => ['телефоны'],
+            'publish'     => true,
+        ], $this->headers())->assertOk();
+
+        $this->assertFalse($article->fresh()->active);
+    }
+
     public function testForeignArticleIsProtected(): void
     {
         $article = $this->createArticle(User::factory()->create()->id);

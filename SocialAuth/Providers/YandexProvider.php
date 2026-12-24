@@ -51,7 +51,7 @@ class YandexProvider extends AbstractOAuthProvider
     protected function mapUser(array $data): array
     {
         return [
-            'id'    => (string) $data['id'],
+            'id'    => (string) ($data['id'] ?? ''),
             'email' => $data['default_email'] ?? null,
             'name'  => $data['login'] ?? $data['display_name'] ?? null,
         ];

@@ -219,4 +219,58 @@ class DocsTest extends ModuleTestCase
             ->assertOk()
             ->assertSee('<title>RotorCMS - ', false);
     }
+
+    public function testRegistryLinksAreFiltered(): void
+    {
+        \App\Models\ModuleRegistry::query()->delete();
+        \App\Models\ModuleRegistry::factory()->create([
+            'url'         => 'https://registry.example.com/modules.json',
+            'active'      => true,
+            'cached_at'   => now(),
+            'cached_data' => ['modules' => [[
+                'module'      => 'Evil',
+                'homepage'    => 'javascript:alert(1)',
+                'screenshots' => ['javascript:alert(2)', 'https://example.com/shot.png'],
+                'versions'    => [
+                    ['version' => '1.1.0', 'download_url' => 'javascript:alert(3)'],
+                    ['version' => '1.0.0', 'download_url' => 'https://example.com/evil.zip'],
+                ],
+            ]]],
+        ]);
+
+        $this->get('/rotor/modules/Evil')
+            ->assertOk()
+            ->assertDontSee('javascript:alert', false)
+            ->assertSee('https://example.com/shot.png', false)
+            ->assertSee('https://example.com/evil.zip', false);
+    }
+
+    public function testOnlyAdminRefreshesRegistries(): void
+    {
+        Http::fake(['registry.example.com/*' => Http::response(['modules' => []])]);
+
+        \App\Models\ModuleRegistry::query()->delete();
+        \App\Models\ModuleRegistry::factory()->create([
+            'url'         => 'https://registry.example.com/modules.json',
+            'active'      => true,
+            'cached_at'   => now(),
+            'cached_data' => ['modules' => []],
+        ]);
+        $asked = static fn ($request) => str_contains($request->url(), 'registry.example.com');
+
+        $this->get('/rotor/modules?refresh=1')->assertOk();
+        Http::assertNotSent($asked);
+
+        $this->actingAs(\App\Models\User::factory()->boss()->create())->get('/rotor/modules?refresh=1')->assertOk();
+        Http::assertSent($asked);
+    }
+
+    public function testMarkdownDropsUnsafeLinks(): void
+    {
+        $html = $this->docs->render('[a](javascript:alert(1)) [b](/docs/cache) [c](https://example.com)');
+
+        $this->assertStringNotContainsString('javascript:', $html);
+        $this->assertStringContainsString('href="/docs/cache"', $html);
+        $this->assertStringContainsString('href="https://example.com"', $html);
+    }
 }

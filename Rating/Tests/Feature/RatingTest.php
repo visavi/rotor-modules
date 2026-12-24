@@ -3,7 +3,9 @@
 namespace Modules\Rating\Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Modules\Rating\Models\Rating;
+use Modules\Rating\Services\RatingService;
 use Tests\ModuleTestCase;
 
 class RatingTest extends ModuleTestCase
@@ -227,6 +229,61 @@ class RatingTest extends ModuleTestCase
         $this->recipient->delete();
 
         $this->assertDatabaseCount('rating', 0);
+    }
+
+    public function testDeletedVoteReturnsReputation(): void
+    {
+        $this->recipient->update(['posrating' => 3, 'negrating' => 1, 'rating' => 2]);
+        $admin = User::factory()->create(['level' => User::ADMIN]);
+
+        $plus = $this->vote();
+        $minus = $this->vote(['vote' => '-']);
+
+        $this->actingAs($admin)->postJson('/ratings/delete', ['id' => $plus->id], $this->ajax())->assertOk();
+        $this->assertReputation(2, 1);
+
+        // Повторное удаление ничего не вычитает
+        $this->postJson('/ratings/delete', ['id' => $plus->id], $this->ajax())->assertOk();
+        $this->assertReputation(2, 1);
+
+        $this->postJson('/ratings/delete', ['id' => $minus->id], $this->ajax())->assertOk();
+        $this->assertReputation(2, 0);
+    }
+
+    public function testVotesOfDeletedUserLeaveReputation(): void
+    {
+        $this->recipient->update(['posrating' => 3, 'negrating' => 0, 'rating' => 3]);
+        $this->vote();
+        $this->vote(['created_at' => now()->subYear()]);
+        $foreign = $this->vote(['user_id' => User::factory()->create()->id]);
+
+        $this->user->delete();
+
+        $this->assertReputation(1, 0);
+        $this->assertModelExists($foreign);
+        $this->assertDatabaseCount('rating', 1);
+    }
+
+    public function testParallelDeleteSubtractsVoteOnce(): void
+    {
+        $this->recipient->update(['posrating' => 3, 'negrating' => 0, 'rating' => 3]);
+        $rating = $this->vote();
+
+        // Соседний запрос удаляет голос, когда этот его уже прочитал
+        Rating::retrieved(static function (Rating $model): void {
+            DB::table('rating')->where('id', $model->id)->delete();
+        });
+
+        app(RatingService::class)->delete($rating->id);
+
+        $this->assertReputation(3, 0);
+    }
+
+    private function assertReputation(int $plus, int $minus): void
+    {
+        $recipient = $this->recipient->fresh();
+
+        $this->assertSame([$plus, $minus, $plus - $minus], [$recipient->posrating, $recipient->negrating, $recipient->rating]);
     }
 
     /**

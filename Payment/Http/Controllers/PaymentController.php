@@ -33,15 +33,15 @@ class PaymentController extends Controller
      */
     public function webhook(Request $request): Response
     {
-        if (! $request->has('object.id') || ! $request->has('event')) {
+        $paymentId = $request->input('object.id');
+
+        if (! is_string($paymentId) || strlen($paymentId) > 36 || ! $request->has('event')) {
             Log::warning('YooKassa webhook: Invalid webhook data');
 
             return response()->noContent(400);
         }
 
-        $paymentId = $request->input('object.id');
-
-        $order = $this->orderService->getOrderByField('payment_id', $paymentId);
+        $order = $this->orderService->findByPayment($paymentId);
         if (! $order) {
             Log::warning('YooKassa webhook: Order not found', ['payment_id' => $paymentId]);
 

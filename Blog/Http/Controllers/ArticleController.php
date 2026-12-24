@@ -206,14 +206,22 @@ class ArticleController extends Controller
         $isModeration = setting('article_moderation') && ! isAdmin();
         $wasDraft = $article->draft;
         $isDraft = ! $isPublish && $article->draft;
+        $isHeld = ! isAdmin() && $article->awaitsReview();
+
+        // Дату отложенной публикации ставит администрация: правка автора её не сбрасывает,
+        // иначе статья осталась бы скрытой без возможности её открыть
+        if (! isAdmin() && ! $isPublish && ! $isModeration) {
+            $publishedAt = $article->published_at;
+        }
 
         $article->update([
             'category_id' => $request->category()->id,
             'title'       => $request->string('title')->value(),
             'text'        => $request->string('text')->value(),
             'draft'       => $isDraft,
-            // При модерации публикация черновика тоже ждёт проверки
-            'active'       => ! $isModeration && ($isPublish || (! $isDraft && ! $publishedAt && $article->active)),
+            // При модерации публикация черновика тоже ждёт проверки,
+            // а снятую администрацией статью автор сам вернуть не может
+            'active'       => ! $isModeration && ! $isHeld && ($isPublish || (! $isDraft && ! $request->publishedAt() && $article->active)),
             'published_at' => $publishedAt,
         ]);
 

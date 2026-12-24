@@ -12,12 +12,22 @@ use Modules\Payment\Models\Order;
 class OrderService
 {
     /**
-     * Получает заказ по полю
+     * Заказ по id платежа ЮКассы
+     *
+     * Без срока давности: оплату подтверждают и через несколько дней, деньги к этому времени уже списаны
      */
-    public function getOrderByField(string $field, string $value): ?Order
+    public function findByPayment(string $paymentId): ?Order
+    {
+        return Order::query()->where('payment_id', $paymentId)->first();
+    }
+
+    /**
+     * Заказ для страницы статуса: ссылка с токеном действует сутки
+     */
+    public function findByToken(string $token): ?Order
     {
         return Order::query()
-            ->where($field, $value)
+            ->where('token', $token)
             ->where('created_at', '>', Date::now()->subDay())
             ->first();
     }

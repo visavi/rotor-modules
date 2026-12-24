@@ -50,7 +50,7 @@ class GoogleProvider extends AbstractOAuthProvider
         $verified = $data['verified_email'] ?? $data['email_verified'] ?? false;
 
         return [
-            'id'    => (string) $data['id'],
+            'id'    => (string) ($data['id'] ?? ''),
             'email' => $verified ? ($data['email'] ?? null) : null,
             'name'  => $data['name'] ?? null,
         ];

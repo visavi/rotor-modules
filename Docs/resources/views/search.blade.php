@@ -43,7 +43,7 @@
                         @endif
                     </div>
                     <div class="docs-excerpt text-muted mt-1" style="font-size:.85rem;">
-                        {!! \Illuminate\Support\Str::of($result['excerpt'])->markdown(['html_input' => 'strip']) !!}
+                        {!! \Illuminate\Support\Str::of($result['excerpt'])->markdown(['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
                     </div>
                 </div>
             </div>

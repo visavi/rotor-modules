@@ -223,6 +223,14 @@ class Article extends Model
     }
 
     /**
+     * Статья ждёт проверки или снята с публикации: открыть её может только администрация
+     */
+    public function awaitsReview(): bool
+    {
+        return ! $this->active && ! $this->draft && $this->published_at === null;
+    }
+
+    /**
      * Get text
      */
     public function getText(): HtmlString

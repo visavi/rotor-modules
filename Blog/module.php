@@ -9,7 +9,7 @@ use Modules\Blog\Observers\ArticleObserver;
 return [
     'name'        => 'Блоги',
     'description' => 'Статьи по категориям с тегами, комментариями, рейтингом, вложениями и отложенной публикацией',
-    'version'     => '1.7.1',
+    'version'     => '1.7.2',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',
