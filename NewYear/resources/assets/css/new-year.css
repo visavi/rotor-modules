@@ -1,0 +1,168 @@
+/* Холст снега и салюта: поверх страницы, клики проходят насквозь */
+.ny-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    pointer-events: none;
+}
+
+/* Кнопка выключения: при отключённой в системе анимации выключать нечего */
+.ny-toggle [aria-pressed="false"] {
+    opacity: .45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ny-toggle {
+        display: none !important;
+    }
+}
+
+/* Шапка: размер от аватара или буквы логотипа. Картинка для аватара нарисована
+   в его координатах и выходит за края, чтобы шапка сидела на голове */
+.ny-hat {
+    position: absolute;
+    aspect-ratio: 140 / 100;
+    background: center / contain no-repeat;
+    pointer-events: none;
+}
+
+.ny-hat-santa { background-image: url("../img/santa.svg"); }
+.ny-hat-blue { background-image: url("../img/blue.svg"); }
+.ny-hat-elf { background-image: url("../img/elf.svg"); }
+.ny-hat-knit { background-image: url("../img/knit.svg"); }
+.ny-hat-ushanka { background-image: url("../img/ushanka.svg"); }
+
+.ny-avatar {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.ny-avatar > .ny-hat {
+    top: -21%;
+    left: -20%;
+    width: 140%;
+}
+
+/* Помпон свисает слева от буквы — отступ даёт ему место */
+.ny-logo {
+    position: relative;
+    display: inline-block;
+    margin-left: .25em;
+    line-height: 1;
+}
+
+.ny-logo > .ny-hat {
+    top: -.2em;
+    left: -.22em;
+    width: 1.1em;
+}
+
+/* Логотип-картинка: шапка на левом верхнем углу */
+.ny-logo-image {
+    margin: 8px 0 0;
+}
+
+.ny-logo-image > .ny-hat {
+    top: -9px;
+    left: 0;
+    width: 46px;
+}
+
+/* Гирлянда: провод с погасшими огоньками и два слоя горящих, мигают слои */
+.ny-host {
+    position: relative;
+}
+
+.ny-garland,
+.ny-garland::before,
+.ny-garland::after {
+    height: 18px;
+    background: url("../img/wire.svg") 0 0 repeat-x;
+}
+
+.ny-garland {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+}
+
+.ny-garland::before,
+.ny-garland::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.ny-garland::before { background-image: url("../img/lights-odd.svg"); }
+.ny-garland::after { background-image: url("../img/lights-even.svg"); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .ny-on .ny-garland::before,
+    .ny-on .ny-garland::after {
+        animation: ny-blink 2s steps(1) infinite;
+    }
+
+    .ny-on .ny-garland::after {
+        animation-delay: -1s;
+    }
+}
+
+@keyframes ny-blink {
+    50% { opacity: 0; }
+}
+
+/* Отсчёт на главной */
+.ny-countdown {
+    margin-bottom: 1rem;
+    padding: .75rem 1rem;
+    border-radius: .5rem;
+    color: #fff;
+    background: linear-gradient(90deg, #a81a1c, #1f7a43);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Сугроб в самом низу страницы, под подвалом, а на короткой — у края окна */
+.ny-snowdrift-host {
+    height: auto;
+    min-height: 100vh;
+    padding-bottom: 76px;
+}
+
+.ny-snowdrift {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 36px;
+    pointer-events: none;
+}
+
+.ny-snowdrift::before {
+    content: "";
+    position: absolute;
+    right: 90px;
+    bottom: 8px;
+    width: 52px;
+    height: 65px;
+    background: url("../img/tree.svg") center / contain no-repeat;
+}
+
+/* Снег поверх ёлки: она стоит в сугробе */
+.ny-snowdrift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../img/snowdrift.svg") 100% 100% repeat-x;
+}
+
+@media print {
+    .ny-canvas, .ny-hat, .ny-garland, .ny-countdown, .ny-snowdrift {
+        display: none !important;
+    }
+}

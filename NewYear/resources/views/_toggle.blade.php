@@ -1,0 +1,1 @@
+<li class="ny-toggle"><a class="app-nav__item" href="#" role="button" data-new-year-toggle aria-pressed="true" aria-label="{{ __('new_year::new_year.toggle') }}" title="{{ __('new_year::new_year.toggle') }}"><i class="fa-regular fa-snowflake fa-lg"></i></a></li>
