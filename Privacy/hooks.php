@@ -8,6 +8,11 @@ use Illuminate\Validation\Validator;
 use Modules\Privacy\Models\PrivacyConsent;
 use Modules\Privacy\Models\PrivacyText;
 
+// Ссылка в подвале, под «Полезной информацией»
+Hook::add('footerColumnStart', static fn () => '<li>
+    <a class="footer-item" href="' . route('privacy.index') . '">' . __('privacy::privacy.footer_link') . '</a>
+</li>');
+
 // Галочка согласия в форме регистрации
 Hook::add('registerFields', static fn () => view('privacy::_checkbox'));
 

@@ -134,6 +134,15 @@
     padding-bottom: 76px;
 }
 
+/* Место под сугроб — внутри подвала: у страницы под ним бывает другой фон */
+.ny-snowdrift-host:has(> .app-footer) {
+    padding-bottom: 0;
+}
+
+.ny-snowdrift-host > .app-footer {
+    padding-bottom: 76px;
+}
+
 .ny-snowdrift {
     position: absolute;
     bottom: 0;

@@ -50,6 +50,13 @@ class PrivacyTest extends ModuleTestCase
         $this->assertSame(1, PrivacyText::query()->count());
     }
 
+    public function testFooterHasLinkToConsentText(): void
+    {
+        $this->get('/rules')
+            ->assertOk()
+            ->assertSeeInOrder(['app-footer', route('pages'), route('privacy.index'), route('users.index')], false);
+    }
+
     public function testTemplateUsesSiteLanguage(): void
     {
         $this->overrideSetting('language', 'ru');

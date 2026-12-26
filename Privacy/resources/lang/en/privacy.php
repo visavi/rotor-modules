@@ -2,6 +2,7 @@
 
 return [
     'title'       => 'Consent to personal data processing',
+    'footer_link' => 'Personal data',
     'admin_title' => 'Personal data',
     'version'     => 'Version :id of :date',
 
