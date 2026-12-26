@@ -14,6 +14,7 @@ return [
     'page_release'      => 'Релиз :version',
     'page_commits'      => 'Изменения',
     'page_modules'      => 'Модули',
+    'languages'         => 'Языки',
     'modules_error'     => 'Не удалось получить список модулей!',
     'requires'          => 'Требует',
     'source'            => 'Источник',

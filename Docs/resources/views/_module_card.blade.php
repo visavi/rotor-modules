@@ -6,6 +6,7 @@
 @endphp
 
 <div class="section mb-3 shadow" @if (! $single) data-module-card
+     data-group="{{ \App\Models\Module::isLanguage($name) ? 'languages' : 'modules' }}"
      data-search="{{ $searchText }}"
      data-name="{{ mb_strtolower($info['name'] ?? $name) }}"
      data-version="{{ $info['version'] ?? '0' }}"

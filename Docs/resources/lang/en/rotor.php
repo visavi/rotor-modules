@@ -14,6 +14,7 @@ return [
     'page_release'      => 'Release :version',
     'page_commits'      => 'Changes',
     'page_modules'      => 'Modules',
+    'languages'         => 'Languages',
     'modules_error'     => 'Failed to fetch the modules list!',
     'requires'          => 'Requires',
     'source'            => 'Source',

@@ -66,6 +66,29 @@ class DocsTest extends ModuleTestCase
         $response->assertSee('href="/rotor/modules/Dated"', false);
     }
 
+    public function testModulesCatalogSeparatesLanguages(): void
+    {
+        \App\Models\ModuleRegistry::query()->delete();
+
+        Http::fake([
+            '*' => Http::response([
+                'name'    => 'Test Registry',
+                'modules' => [
+                    ['module' => 'LangKlingon', 'name' => 'Клингонский', 'versions' => [['version' => '1.0.0']]],
+                    ['module' => 'Language', 'name' => 'Не язык', 'versions' => [['version' => '1.0.0']]],
+                ],
+            ]),
+        ]);
+
+        \App\Models\ModuleRegistry::factory()->create(['url' => 'https://registry.example.com/modules.json', 'active' => true]);
+
+        $html = (string) $this->get('/rotor/modules')->assertOk()->getContent();
+
+        preg_match_all('/data-group="(\w+)".*?data-name="([^"]*)"/s', $html, $matches);
+
+        $this->assertEquals(['клингонский' => 'languages', 'не язык' => 'modules'], array_combine($matches[2], $matches[1]));
+    }
+
     public function testModulePageIsRendered(): void
     {
         \App\Models\ModuleRegistry::query()->delete();

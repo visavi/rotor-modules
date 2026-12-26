@@ -14,6 +14,17 @@
 
 @section('content')
     @if ($modules)
+        <ul class="nav nav-pills mb-3">
+            @foreach (['modules' => ['fa-cubes', __('docs::rotor.page_modules')], 'languages' => ['fa-language', __('docs::rotor.languages')]] as $group => [$icon, $title])
+                <li class="nav-item">
+                    <button type="button" class="nav-link{{ $loop->first ? ' active' : '' }}" data-module-group="{{ $group }}">
+                        <i class="fas {{ $icon }}"></i> {{ $title }}
+                        <span class="badge bg-secondary" data-group-count></span>
+                    </button>
+                </li>
+            @endforeach
+        </ul>
+
         <div class="row g-2 mb-3">
             <div class="col-md-8">
                 <div class="input-group input-group-sm">
@@ -51,14 +62,23 @@
                     const empty  = document.querySelector('[data-module-empty]');
                     const search = document.querySelector('[data-module-search]');
                     const sort   = document.querySelector('[data-module-sort]');
+                    const groups = Array.from(document.querySelectorAll('[data-module-group]'));
                     const cards  = Array.from(list.querySelectorAll('[data-module-card]'));
+
+                    // Раздел «Языки» открывается и по ссылке /rotor/modules#languages
+                    let groupFilter = location.hash === '#languages' ? 'languages' : 'modules';
 
                     function applyFilters() {
                         const query = search ? search.value.trim().toLowerCase() : '';
                         let visible = 0;
 
+                        groups.forEach(g => g.classList.toggle('active', g.dataset.moduleGroup === groupFilter));
+
                         cards.forEach(card => {
-                            const show = query === '' || (card.dataset.search || '').includes(query);
+                            // Поиск идёт по обоим разделам: язык находится и из «Модулей»
+                            const show = query === ''
+                                ? card.dataset.group === groupFilter
+                                : (card.dataset.search || '').includes(query);
                             card.classList.toggle('d-none', !show);
                             if (show) visible++;
                         });
@@ -94,6 +114,19 @@
 
                         sorted.forEach(card => list.appendChild(card));
                     }
+
+                    groups.forEach(btn => {
+                        btn.querySelector('[data-group-count]').textContent = cards.filter(card => card.dataset.group === btn.dataset.moduleGroup).length;
+                        btn.addEventListener('click', function () {
+                            // Поиск идёт по обоим разделам, с ним выбор раздела ничего бы не менял
+                            if (search) {
+                                search.value = '';
+                            }
+                            groupFilter = this.dataset.moduleGroup;
+                            applyFilters();
+                            history.replaceState(null, '', groupFilter === 'languages' ? '#languages' : location.pathname + location.search);
+                        });
+                    });
 
                     if (search) {
                         search.addEventListener('input', applyFilters);
