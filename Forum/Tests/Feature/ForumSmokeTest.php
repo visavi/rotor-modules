@@ -370,6 +370,23 @@ class ForumSmokeTest extends ModuleTestCase
         }
     }
 
+    public function testLastPosterLabelIsTranslated(): void
+    {
+        $user = User::factory()->create(['language' => 'en']);
+        $topic = Topic::factory()->create(['user_id' => $user->id]);
+        $post = Post::factory()->create(['topic_id' => $topic->id, 'user_id' => $user->id]);
+        $topic->update(['last_post_id' => $post->id]);
+
+        $this->actingAs($user);
+
+        foreach (['topics.index', 'forums.active-topics'] as $route) {
+            $this->get(route($route))
+                ->assertOk()
+                ->assertSee('/ Last: ' . $user->getName())
+                ->assertDontSee('Посл.');
+        }
+    }
+
     public function testRssWithSeveralTopics(): void
     {
         // Несколько тем: на одной защита от ленивой загрузки не включается

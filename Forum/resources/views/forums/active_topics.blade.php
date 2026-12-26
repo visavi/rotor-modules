@@ -39,7 +39,7 @@
                 {{ $data->pagination() }}
                 {{ __('forum::forums.forum') }}: <a href="{{ route('forums.forum', ['id' => $data->forum->id]) }}">{{ $data->forum->title }}</a><br>
                 {{ __('main.views') }}: <span class="badge bg-adaptive">{{ $data->visits }}</span><br>
-                {{ __('main.author') }}: {{ $data->user->getName() }} / {{ __('forum::forums.latest') }}.: {{ $data->lastPost->user->getName() }} <small class="section-date text-muted fst-italic">{{ dateFixed($data->lastPost->created_at) }}</small>
+                {{ __('main.author') }}: {{ $data->user->getName() }} / {{ __('forum::forums.latest') }}: {{ $data->lastPost->user->getName() }} <small class="section-date text-muted fst-italic">{{ dateFixed($data->lastPost->created_at) }}</small>
             </div>
         @endforeach
     @else

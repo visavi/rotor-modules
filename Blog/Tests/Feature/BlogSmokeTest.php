@@ -143,6 +143,18 @@ class BlogSmokeTest extends ModuleTestCase
         $this->get('/articles/new/comments')->assertRedirect('/articles/comments');
     }
 
+    public function testDeleteHintInNewCommentsIsTranslated(): void
+    {
+        $admin = User::factory()->boss()->create(['language' => 'en']);
+        $article = Article::factory()->create();
+        Comment::factory()->create(['relate_type' => Article::$morphName, 'relate_id' => $article->id, 'user_id' => $admin->id]);
+
+        $this->actingAs($admin)->get(route('articles.new-comments'))
+            ->assertOk()
+            ->assertSee('title="Delete"', false)
+            ->assertDontSee('title="Удалить"', false);
+    }
+
     public function testCommentToInactiveArticleIsRejected(): void
     {
         // Форма к неопубликованной статье не выводится, но запрос можно отправить напрямую
