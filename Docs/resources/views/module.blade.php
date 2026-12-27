@@ -19,7 +19,7 @@
     @if (! empty($info['changelog']))
         <div class="section mb-3 shadow">
             <div class="section-title">{{ __('docs::rotor.changelog') }}</div>
-            <div class="section-content markdown-body">{{ renderMarkdown($info['changelog']) }}</div>
+            <div class="section-content markdown-body" dir="auto">{{ renderMarkdown($info['changelog']) }}</div>
         </div>
     @endif
 

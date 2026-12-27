@@ -79,7 +79,7 @@
         .rel-body { margin-bottom: .85rem; font-size: .92rem; }
 
         .rel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-        .rel-asset__size { opacity: .75; font-size: .8rem; margin-left: .25rem; }
+        .rel-asset__size { opacity: .75; font-size: .8rem; margin-inline-start: .25rem; }
         .rel-asset__count { font-size: .82rem; color: var(--bs-secondary-color); }
 
         @media (max-width: 575.98px) {

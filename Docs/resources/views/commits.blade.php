@@ -54,7 +54,7 @@
         .cmt-timeline {
             position: relative;
             margin: 0 0 1.5rem;
-            padding-left: 1.75rem;
+            padding-inline-start: 1.75rem;
         }
         .cmt-timeline::before {
             content: '';
@@ -65,6 +65,7 @@
             width: 2px;
             background: var(--bs-border-color);
         }
+        [dir="rtl"] .cmt-timeline::before { right: 18px; left: auto; }
 
         .cmt-item {
             position: relative;
@@ -76,7 +77,7 @@
             position: relative;
             z-index: 1;
             flex-shrink: 0;
-            margin-left: -1.75rem;
+            margin-inline-start: -1.75rem;
         }
         .cmt-item__avatar img {
             width: 38px; height: 38px;
@@ -114,7 +115,7 @@
         .cmt-item__author:hover { color: var(--bs-primary); }
         .cmt-item__sep { opacity: .5; }
         .cmt-item__sha {
-            margin-left: auto;
+            margin-inline-start: auto;
             font-family: var(--bs-font-monospace);
             font-size: .78rem;
             color: var(--bs-primary);

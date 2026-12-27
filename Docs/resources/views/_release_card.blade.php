@@ -44,11 +44,11 @@
 
         @if ($release['body'])
             @if ($single)
-                <div class="rel-body markdown-body">{{ renderMarkdown($release['body']) }}</div>
+                <div class="rel-body markdown-body" dir="auto">{{ renderMarkdown($release['body']) }}</div>
             @else
                 <details class="rel-spoiler spoiler">
                     <summary>{{ __('docs::rotor.description') }}</summary>
-                    <div class="rel-spoiler__inner markdown-body">{{ renderMarkdown($release['body']) }}</div>
+                    <div class="rel-spoiler__inner markdown-body" dir="auto">{{ renderMarkdown($release['body']) }}</div>
                 </details>
             @endif
         @endif

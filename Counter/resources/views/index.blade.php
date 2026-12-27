@@ -35,12 +35,12 @@
     <span class="badge rounded-pill bg-primary">{{ __('counter::counters.hosts') }}</span>
     <span class="badge rounded-pill bg-warning">{{ __('counter::counters.hits') }}</span>
 
-    <div class="ct-chart24 ct-perfect-fourth"></div>
+    <div class="ct-chart24 ct-perfect-fourth" dir="ltr"></div>
 
     <h3>{{ __('counter::counters.dynamics_month') }}</h3>
     <span class="badge rounded-pill bg-primary">{{ __('counter::counters.hosts') }}</span>
     <span class="badge rounded-pill bg-warning">{{ __('counter::counters.hits') }}</span>
-    <div class="ct-chart31 ct-perfect-fourth"></div>
+    <div class="ct-chart31 ct-perfect-fourth" dir="ltr"></div>
 @stop
 
 @push('styles')

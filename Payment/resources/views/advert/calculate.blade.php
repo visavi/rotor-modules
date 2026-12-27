@@ -157,7 +157,7 @@
             height: 16px;
             border-radius: 3px;
             vertical-align: middle;
-            margin-right: 5px;
+            margin-inline-end: 5px;
             border: 1px solid #dee2e6;
         }
     </style>

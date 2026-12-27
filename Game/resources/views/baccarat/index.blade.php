@@ -52,7 +52,7 @@
     <style>
         /* Шаг задаётся разметкой, задержка считается от него — скрипт не нужен */
         .baccarat-card {
-            margin-right: 0.25rem;
+            margin-inline-end: 0.25rem;
         }
 
         .baccarat-deal,
@@ -64,13 +64,13 @@
         /* Карта банкира — стопка из рубашки и лица, вскрытие меняет их местами */
         .baccarat-flip {
             display: inline-grid;
-            margin-right: 0.25rem;
+            margin-inline-end: 0.25rem;
             vertical-align: middle;
         }
 
         .baccarat-flip > * {
             grid-area: 1 / 1;
-            margin-right: 0;
+            margin-inline-end: 0;
         }
 
         .baccarat-back {

@@ -24,7 +24,7 @@
                 {{ __('docs::rotor.hero_lead') }}
             </p>
 
-            <div class="rotor-install">
+            <div class="rotor-install" dir="ltr">
                 <span class="rotor-install__prompt">$</span>
                 <input class="rotor-install__field" type="text" readonly
                        value="composer create-project visavi/rotor .">
@@ -144,6 +144,7 @@
         }
         .rotor-badge:hover { border-color: var(--bs-primary); transform: translateY(-1px); color: var(--bs-body-color); }
         .rotor-badge:hover .fa-arrow-right { transform: translateX(3px); }
+        [dir="rtl"] .rotor-badge:hover .fa-arrow-right { transform: translateX(-3px) scaleX(-1); }
         .rotor-badge .fa-arrow-right { font-size: .7rem; transition: transform .2s; }
         .rotor-badge__dot {
             width: .5rem; height: .5rem; border-radius: 50%;

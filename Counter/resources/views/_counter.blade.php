@@ -1,5 +1,5 @@
 <div><a href="/counters">
-    <svg xmlns="http://www.w3.org/2000/svg" width="168" height="50" viewBox="0 0 168 50" role="img" aria-label="counter" font-family="inherit">
+    <svg xmlns="http://www.w3.org/2000/svg" width="168" height="50" viewBox="0 0 168 50" direction="ltr" role="img" aria-label="counter" font-family="inherit">
         <rect fill="var(--base-bg)" stroke="var(--bs-border-color)" x="0.5" y="0.5" width="167" height="49" rx="4"/>
         <text fill="var(--bs-secondary-color)" x="5" y="9" font-size="7" letter-spacing="0.5">{{ $lbl1 }}</text>
         <text fill="var(--bs-body-color)" x="5" y="25" font-size="14" font-weight="700">{{ formatShortNum($val1) }}</text>

@@ -8,6 +8,8 @@
 export function withLineNumbers(editor, highlight) {
     const wrap = document.createElement('div');
     wrap.className = 'code-editor-wrap';
+    // Код и номера строк идут слева направо на любом языке сайта
+    wrap.dir = 'ltr';
 
     const gutter = document.createElement('div');
     gutter.className = 'code-editor-gutter';

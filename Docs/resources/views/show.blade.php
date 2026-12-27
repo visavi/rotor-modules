@@ -26,7 +26,7 @@
     @endphp
 
     @if ($hasSidebarSlot)
-        <article class="docs-content">
+        <article class="docs-content" dir="auto">
             {!! $docsBody !!}
         </article>
     @else
@@ -35,7 +35,7 @@
                 @include('docs::_nav')
             </nav>
 
-            <article class="docs-content">
+            <article class="docs-content" dir="auto">
                 {!! $docsBody !!}
             </article>
         </div>
