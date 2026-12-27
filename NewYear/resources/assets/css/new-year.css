@@ -58,6 +58,15 @@
     width: 1.1em;
 }
 
+/* Название арабскими буквами: шапка на правом крае, помпон справа */
+.ny-logo-rtl { margin: 0 .25em 0 0; }
+
+.ny-logo-rtl > .ny-hat {
+    right: -.22em;
+    left: auto;
+    transform: scaleX(-1);
+}
+
 /* Логотип-картинка: шапка на левом верхнем углу */
 .ny-logo-image {
     margin: 8px 0 0;

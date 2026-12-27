@@ -268,12 +268,17 @@
         }
 
         // Шапка держится за первую букву: название бывает и по центру
-        const [first, ...rest] = Array.from(text)
+        const rtl = /^[\u0590-\u08FF]/.test(text)
+        // Арабские буквы слитные: слово остаётся целым, шапка садится на его правый край
+        const [first, ...rest] = rtl ? [text] : Array.from(text)
         const letter = document.createElement('span')
-        letter.className = 'ny-logo'
+        letter.className = rtl ? 'ny-logo ny-logo-rtl' : 'ny-logo'
         letter.append(first, createHat('santa'))
+        // bdi держит порядок букв, когда страница идёт справа налево
+        const title = document.createElement('bdi')
+        title.append(letter, rest.join(''))
         logo.setAttribute('aria-label', text)
-        logo.replaceChildren(letter, rest.join(''))
+        logo.replaceChildren(title)
     }
 
     // Логин из адреса анкеты /users/логин
