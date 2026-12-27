@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Modules\Surprise\Models\Surprise;
 use Modules\Surprise\Services\YearSummary;
+use Modules\Surprise\Support\Season;
 
 class SurpriseController extends Controller
 {
@@ -20,20 +21,18 @@ class SurpriseController extends Controller
     public function index(YearSummary $summary): View
     {
         $user = auth()->user() ?? abort(403, __('main.not_authorized'));
-        $year = $this->year();
-        $isOpen = $this->isOpen($year);
+        $year = Season::year();
+        $isOpen = Season::isOpen();
 
         // Босс может посмотреть страницу и вне сезона, подарка в ней тогда нет
         if (! $isOpen && ! isAdmin(User::BOSS)) {
             abort(403, __('surprise::surprise.date_receipt'));
         }
 
-        $summaryYear = $isOpen ? $year - 1 : now()->year;
-
         return view('surprise::index', [
             'user'     => $user,
-            'year'     => $summaryYear,
-            'summary'  => $summary->get($user, $summaryYear),
+            'year'     => $year - 1,
+            'summary'  => $summary->get($user, $year - 1),
             'age'      => (int) $user->created_at->diffInYears(now()),
             'isOpen'   => $isOpen,
             'surprise' => $isOpen ? Surprise::query()->where('user_id', $user->id)->where('year', $year)->first() : null,
@@ -48,13 +47,13 @@ class SurpriseController extends Controller
         $money = mt_rand(10000, 50000);
         $point = mt_rand(150, 250);
         $rating = mt_rand(3, 10);
-        $year = $this->year();
+        $year = Season::year();
 
         if (! $user = auth()->user()) {
             abort(403, __('main.not_authorized'));
         }
 
-        if (! $this->isOpen($year)) {
+        if (! Season::isOpen()) {
             abort(403, __('surprise::surprise.date_receipt'));
         }
 
@@ -92,29 +91,13 @@ class SurpriseController extends Controller
         });
 
         $user->sendMessage(null, __('surprise::surprise.notice_text', [
-            'year'   => $year,
-            'point'  => plural($point, setting('scorename')),
-            'money'  => plural($money, setting('moneyname')),
-            'rating' => $rating,
+            'greeting' => Season::greeting(),
+            'point'    => plural($point, setting('scorename')),
+            'money'    => plural($money, setting('moneyname')),
+            'rating'   => $rating,
         ]));
 
         return redirect()->route('surprise')
             ->with('success', __('surprise::surprise.success_received'));
-    }
-
-    /**
-     * Наступающий год: с 29 декабря — уже следующий
-     */
-    private function year(): int
-    {
-        return now()->addDays(3)->year;
-    }
-
-    /**
-     * Подарок открыт по третье января включительно, дальше сезон закрыт
-     */
-    private function isOpen(int $year): bool
-    {
-        return now()->lte(now()->setDate($year, 1, 3)->endOfDay());
     }
 }

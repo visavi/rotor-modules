@@ -13,7 +13,7 @@
 
 @section('content')
     @unless ($isOpen)
-        <div class="alert alert-info">{{ __('surprise::surprise.preview') }}</div>
+        <div class="alert alert-info">{{ __('surprise::surprise.preview', ['date' => \Modules\Surprise\Support\Season::date('surprise_from')]) }}</div>
     @endunless
 
     <div class="section mb-3 shadow text-center">
@@ -98,7 +98,7 @@
                     @endif
                     <div class="fs-4 fw-bold mb-2">{{ __('surprise::surprise.gift_rating', ['rating' => $surprise->gift['rating']]) }}</div>
                 @endif
-                <div class="fw-bold">{{ __('surprise::surprise.gift_received') }}</div>
+                <div class="fw-bold">{{ __('surprise::surprise.gift_received') }} {{ \Modules\Surprise\Support\Season::greeting() }}</div>
             @else
                 <div class="fw-bold">{{ __('surprise::surprise.gift_title') }}</div>
                 <p>{{ __('surprise::surprise.gift_text') }}</p>

@@ -16,6 +16,8 @@ use Modules\Forum\Models\Post;
 use Modules\Forum\Models\Topic;
 use Modules\Surprise\Models\Surprise;
 use Modules\Surprise\Services\YearSummary;
+use Modules\Surprise\Support\Season;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\ModuleTestCase;
 
 class SurpriseSmokeTest extends ModuleTestCase
@@ -32,6 +34,8 @@ class SurpriseSmokeTest extends ModuleTestCase
         CarbonImmutable::setTestNow('2027-01-01 12:00:00');
 
         $this->overrideSetting('bonusmoney', 0);
+        $this->overrideSetting('surprise_from', '25.12');
+        $this->overrideSetting('surprise_to', '05.01');
 
         Surprise::query()->delete();
         Cache::flush();
@@ -59,16 +63,16 @@ class SurpriseSmokeTest extends ModuleTestCase
 
     public function testPageIsClosedOutOfSeasonExceptForBoss(): void
     {
-        CarbonImmutable::setTestNow('2026-12-28 12:00:00');
+        CarbonImmutable::setTestNow('2026-12-24 23:59:59');
         $this->actingAs($this->user)->get('/surprise')->assertForbidden();
 
         $boss = User::factory()->create(['level' => User::BOSS]);
         $this->actingAs($boss)->get('/surprise')->assertOk()
-            ->assertSee(__('surprise::surprise.preview'))
+            ->assertSee(__('surprise::surprise.preview', ['date' => '25.12']))
             ->assertDontSee(__('surprise::surprise.take'));
         $this->post('/surprise')->assertForbidden();
 
-        CarbonImmutable::setTestNow('2026-12-29 00:00:01');
+        CarbonImmutable::setTestNow('2026-12-25 00:00:01');
         $this->actingAs($this->user)->get('/surprise')->assertOk()->assertSee(__('surprise::surprise.summary_title', ['year' => 2026]));
     }
 
@@ -252,5 +256,69 @@ class SurpriseSmokeTest extends ModuleTestCase
         $this->post('/surprise')->assertForbidden();
 
         $this->assertDatabaseCount('surprise', 0);
+    }
+
+    #[DataProvider('seasonProvider')]
+    public function testSeason(string $now, string $from, string $to, bool $isOpen, int $year): void
+    {
+        CarbonImmutable::setTestNow($now);
+        $this->overrideSetting('surprise_from', $from);
+        $this->overrideSetting('surprise_to', $to);
+
+        $this->assertSame([$isOpen, $year], [Season::isOpen(), Season::year()]);
+    }
+
+    public static function seasonProvider(): array
+    {
+        return [
+            'накануне'          => ['2026-12-24 23:59:59', '25.12', '05.01', false, 2027],
+            'первый день'       => ['2026-12-25 00:00:00', '25.12', '05.01', true, 2027],
+            'после полуночи'    => ['2027-01-01 00:00:00', '25.12', '05.01', true, 2027],
+            'последний день'    => ['2027-01-05 23:59:59', '25.12', '05.01', true, 2027],
+            'закончился'        => ['2027-01-06 00:00:00', '25.12', '05.01', false, 2027],
+            'весь декабрь'      => ['2026-12-01 12:00:00', '01.12', '31.12', true, 2027],
+            'только январь'     => ['2026-12-31 12:00:00', '01.01', '10.01', false, 2027],
+            'даты не заполнены' => ['2026-12-26 12:00:00', '', '', false, 2027],
+        ];
+    }
+
+    public function testGiftIsGivenOnceForWholeSeason(): void
+    {
+        CarbonImmutable::setTestNow('2026-12-26 12:00:00');
+        $this->actingAs($this->user)->followingRedirects()->post('/surprise')->assertOk()
+            ->assertSee(__('surprise::surprise.greeting_before', ['year' => 2027]));
+
+        $text = (string) Message::query()->latest('id')->firstOrFail()->getRawOriginal('text');
+        $this->assertStringContainsString(__('surprise::surprise.greeting_before', ['year' => 2027]), $text);
+
+        CarbonImmutable::setTestNow('2027-01-02 12:00:00');
+        $this->overrideSetting('surprise_to', '10.01');
+        $this->post('/surprise')->assertForbidden();
+        $this->get('/surprise')->assertOk()->assertSee(__('surprise::surprise.greeting', ['year' => 2027]));
+
+        $this->assertDatabaseCount('surprise', 1);
+    }
+
+    public function testBossSavesSettings(): void
+    {
+        $this->actingAs(User::factory()->create(['level' => User::BOSS]));
+
+        $this->get('/admin/surprise-settings')->assertOk()->assertSee('sets[surprise_from]');
+
+        $this->post('/admin/surprise-settings', ['sets' => ['surprise_from' => '31.02', 'surprise_to' => '05.01']])
+            ->assertSessionHasErrors('sets.surprise_from');
+
+        $this->post('/admin/surprise-settings', ['sets' => ['surprise_from' => '20.12', 'surprise_to' => '07.01']])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('settings', ['name' => 'surprise_from', 'value' => '20.12']);
+        $this->assertDatabaseHas('settings', ['name' => 'surprise_to', 'value' => '07.01']);
+    }
+
+    public function testAdminCannotOpenSettings(): void
+    {
+        $this->actingAs(User::factory()->create(['level' => User::ADMIN]));
+
+        $this->get('/admin/surprise-settings')->assertForbidden();
     }
 }
