@@ -151,6 +151,19 @@ class GiftTest extends ModuleTestCase
             ->assertViewHas('gifts', static fn ($gifts) => $gifts->perPage() === 48);
     }
 
+    public function testDashboardLinksToAdminForBossOnly(): void
+    {
+        $url = 'href="' . route('admin.gifts.index') . '"';
+
+        // Плитка и виджет
+        $html = (string) $this->actingAs(User::factory()->create(['level' => User::BOSS]))
+            ->get('/admin')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, $url));
+
+        $this->actingAs(User::factory()->create(['level' => User::ADMIN]))
+            ->get('/admin')->assertOk()->assertDontSee($url, false);
+    }
+
     public function testBossSavesPrices(): void
     {
         $boss = User::factory()->create(['level' => User::BOSS]);

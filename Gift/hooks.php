@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use App\Services\DashboardService;
 use App\Support\Hook;
 use App\Support\Registry;
@@ -40,12 +41,21 @@ Hook::add('messageActions', static fn ($user) => view('components.profile.action
 // Ссылка в навигации настроек админки
 Hook::add('adminSettingsNav', static fn () => '<a class="nav-link" href="' . route('gift.settings') . '">' . __('gift::gifts.settings') . '</a>');
 
-// Виджет подарков на главной админки
+// Плитка в админке: страница с ценами открыта только боссу
+Hook::add('adminBlockBoss', static fn () => '<div class="col">
+    <a href="' . route('admin.gifts.index') . '" class="app-tile">
+        <div class="app-tile-icon" style="background:#d63384"><i class="fas fa-gift"></i></div>
+        <div class="app-tile-label">' . __('gift::gifts.title') . '</div>
+    </a>
+</div>');
+
+// Виджет подарков на главной админки. Уровень — как у страницы, на которую он ведёт
 Registry::widget('gifts', static fn (int $days): array => [
     'label' => __('gift::gifts.title'),
     'icon'  => 'fas fa-gift',
     'color' => '#d63384',
     'type'  => 'bar',
-    'url'   => '/gifts',
+    'url'   => route('admin.gifts.index'),
+    'level' => User::BOSS,
     ...DashboardService::trend(GiftsUser::query(), $days),
 ]);
