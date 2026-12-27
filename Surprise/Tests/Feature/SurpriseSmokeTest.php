@@ -61,6 +61,21 @@ class SurpriseSmokeTest extends ModuleTestCase
             ->assertDontSee(__('surprise::surprise.take'));
     }
 
+    public function testHeaderIconShakesUntilGiftIsReceived(): void
+    {
+        // Подарок прошлого года не считается
+        Surprise::factory()->create(['user_id' => $this->user->id, 'year' => 2026]);
+
+        $this->actingAs($this->user)->get('/surprise')->assertOk()
+            ->assertSee('fa-gift fa-lg fa-shake"', false)
+            ->assertDontSee('fa-gift fa-lg text-danger', false);
+
+        $this->post('/surprise')->assertRedirect(route('surprise'));
+        $this->get('/surprise')->assertOk()
+            ->assertSee('fa-gift fa-lg"', false)
+            ->assertDontSee('fa-shake');
+    }
+
     public function testPageIsClosedOutOfSeasonExceptForBoss(): void
     {
         CarbonImmutable::setTestNow('2026-12-24 23:59:59');
