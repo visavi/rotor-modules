@@ -26,6 +26,7 @@ class WallController extends Controller
         $messages = Wall::query()
             ->where('user_id', $user->id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'author')
             ->paginate(setting('wallpost'));
 

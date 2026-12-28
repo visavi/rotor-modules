@@ -40,6 +40,7 @@ class BoardController extends AdminController
             })
             ->where('expires_at', '>', now())
             ->orderBy(...$orderBy)
+            ->orderBy('items.id', $orderBy[1])
             ->with('category', 'user', 'files')
             ->paginate(setting('boards_per_page'))
             ->appends(compact('sort', 'order'));

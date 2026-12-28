@@ -23,6 +23,7 @@ class NewsApiController extends Controller
         $news = News::query()
             ->withUserVote()
             ->orderBy('news.created_at', $this->apiOrder($request, 'desc'))
+            ->orderBy('news.id', $this->apiOrder($request, 'desc'))
             ->with('user', 'files')
             ->paginate($this->apiPerPage($request));
 

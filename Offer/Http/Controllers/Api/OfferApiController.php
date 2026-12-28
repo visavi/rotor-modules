@@ -34,6 +34,7 @@ class OfferApiController extends Controller
             ->withUserVote()
             ->where('type', $type)
             ->orderBy(...$orderBy)
+            ->orderBy('offers.id', $orderBy[1])
             ->with('user', 'replyUser', 'files')
             ->paginate($this->apiPerPage($request))
             ->appends(['type' => $type]);

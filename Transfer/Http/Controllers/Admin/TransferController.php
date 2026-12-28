@@ -19,6 +19,7 @@ class TransferController extends AdminController
     {
         $transfers = Transfer::query()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'recipientUser')
             ->paginate(setting('listtransfers'));
 
@@ -36,6 +37,7 @@ class TransferController extends AdminController
             ->where('user_id', $user->id)
             ->orWhere('recipient_id', $user->id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'recipientUser')
             ->paginate(setting('listtransfers'))
             ->appends(['user' => $user->login]);

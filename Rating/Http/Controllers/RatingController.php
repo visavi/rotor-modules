@@ -79,6 +79,7 @@ class RatingController extends Controller
         $ratings = Rating::query()
             ->where('recipient_id', $user->id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user')
             ->paginate(setting('ratinglist'));
 
@@ -95,6 +96,7 @@ class RatingController extends Controller
         $ratings = Rating::query()
             ->where('user_id', $user->id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('recipient')
             ->paginate(setting('ratinglist'));
 

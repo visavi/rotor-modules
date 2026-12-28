@@ -30,6 +30,7 @@ class WallApiController extends Controller
         $messages = Wall::query()
             ->where('user_id', $user->id)
             ->orderBy('created_at', $this->apiOrder($request, 'desc'))
+            ->orderBy('id', $this->apiOrder($request, 'desc'))
             ->with('user', 'author')
             ->paginate($this->apiPerPage($request, (int) setting('wallpost')));
 

@@ -18,6 +18,7 @@ class UserLocationController extends Controller
         $locations = UserLocation::query()
             ->with('user')
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(10);
 
         return view('user_location::index', compact('locations'));

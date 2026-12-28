@@ -150,6 +150,7 @@ class ArticleController extends AdminController
             ->active()
             ->where('category_id', $id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user')
             ->paginate(setting('blogpost'));
 
@@ -260,6 +261,7 @@ class ArticleController extends AdminController
             ->active(false)
             ->where('draft', false)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'category')
             ->paginate(setting('blogpost'));
 

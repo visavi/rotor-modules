@@ -23,6 +23,7 @@ class AdvertController extends AdminController
             ->where('type', Advert::TYPE_USER)
             ->where('deleted_at', '>', now())
             ->orderByDesc('deleted_at')
+            ->orderByDesc('id')
             ->with('user')
             ->paginate(setting('rekuserpost'));
 

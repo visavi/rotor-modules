@@ -21,6 +21,7 @@ class GuestbookController extends AdminController
     {
         $posts = Guestbook::query()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'editUser', 'files')
             ->paginate(setting('bookpost'));
 

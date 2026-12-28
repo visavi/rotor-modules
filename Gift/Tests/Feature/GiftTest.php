@@ -64,6 +64,20 @@ class GiftTest extends ModuleTestCase
             ->assertSee('row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6', false);
     }
 
+    public function testGiftsWithSamePriceDoNotRepeatOnPages(): void
+    {
+        $this->overrideSetting('gift_per_page', 12);
+        Gift::factory()->count(40)->create(['price' => 100]);
+
+        $ids = [];
+        foreach (range(1, 4) as $page) {
+            $gifts = $this->get('/gifts?page=' . $page)->assertOk()->viewData('gifts');
+            $ids = [...$ids, ...array_column($gifts->items(), 'id')];
+        }
+
+        $this->assertSame(Gift::query()->orderBy('price')->orderBy('id')->limit(48)->pluck('id')->all(), $ids);
+    }
+
     public function testGuestCannotSend(): void
     {
         $this->get('/gifts/send/' . $this->gift->id)->assertForbidden();

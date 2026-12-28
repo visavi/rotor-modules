@@ -29,6 +29,9 @@ class ActiveController extends Controller
         $topics = Topic::query()
             ->where('user_id', $user->id)
             ->orderBy(...$orderBy)
+            // Дата перед id — под индекс: без неё сортировка по сообщениям читает всю таблицу
+            ->orderBy('topics.updated_at', $orderBy[1])
+            ->orderBy('topics.id', $orderBy[1])
             ->with('forum', 'user', 'lastPost.user')
             // Иконке в списке нужен только факт наличия опроса, сам он не грузится
             ->withExists('vote')
@@ -53,6 +56,9 @@ class ActiveController extends Controller
         $posts = Post::query()
             ->where('user_id', $user->id)
             ->orderBy(...$orderBy)
+            // Дата перед id — под индекс: без неё сортировка по рейтингу читает всю таблицу
+            ->orderBy('posts.created_at', $orderBy[1])
+            ->orderBy('posts.id', $orderBy[1])
             ->with('topic', 'user', 'poll')
             ->paginate(setting('forumpost'))
             ->appends(['user' => $user->login, 'sort' => $sort, 'order' => $order]);

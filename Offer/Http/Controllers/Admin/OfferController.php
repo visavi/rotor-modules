@@ -31,6 +31,7 @@ class OfferController extends Controller
         $offers = Offer::query()
             ->where('type', $type)
             ->orderBy(...$orderBy)
+            ->orderBy('offers.id', $orderBy[1])
             ->with('user')
             ->paginate(setting('postoffers'))
             ->appends(compact('type', 'sort', 'order'));

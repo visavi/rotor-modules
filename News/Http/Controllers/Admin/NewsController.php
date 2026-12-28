@@ -23,6 +23,7 @@ class NewsController extends AdminController
     {
         $news = News::query()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'files')
             ->paginate(setting('postnews'));
 

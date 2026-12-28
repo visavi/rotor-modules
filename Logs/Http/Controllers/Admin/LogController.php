@@ -18,6 +18,7 @@ class LogController extends AdminController
     {
         $logs = Log::query()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user')
             ->paginate(setting('loglist'));
 

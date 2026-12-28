@@ -87,6 +87,7 @@ class ForumController extends Controller
             })
             ->orderByDesc('locked')
             ->orderByDesc('updated_at')
+            ->orderByDesc('topics.id')
             ->with('lastPost.user')
             // Иконке в списке нужен только факт наличия опроса, сам он не грузится
             ->withExists('vote')

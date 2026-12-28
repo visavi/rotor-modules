@@ -30,6 +30,7 @@ class BookmarkController extends Controller
                 'topic.lastPost.user',
             ])
             ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->paginate(setting('forumtem'));
 
         return view('forum::forums/bookmarks', compact('topics'));

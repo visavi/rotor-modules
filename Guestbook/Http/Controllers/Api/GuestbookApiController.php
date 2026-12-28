@@ -28,6 +28,7 @@ class GuestbookApiController extends Controller
         $posts = Guestbook::query()
             ->active()
             ->orderBy('created_at', $this->apiOrder($request, 'desc'))
+            ->orderBy('id', $this->apiOrder($request, 'desc'))
             ->with('user', 'editUser', 'files')
             ->paginate($this->apiPerPage($request));
 

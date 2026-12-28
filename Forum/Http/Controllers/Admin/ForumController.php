@@ -173,6 +173,7 @@ class ForumController extends AdminController
             })
             ->orderByDesc('locked')
             ->orderByDesc('updated_at')
+            ->orderByDesc('topics.id')
             ->with('lastPost.user')
             ->paginate(setting('forumtem'));
 
@@ -314,6 +315,7 @@ class ForumController extends AdminController
             ->where('topic_id', $topic->id)
             ->with('files', 'user', 'editUser', 'poll')
             ->orderBy('created_at')
+            ->orderBy('id')
             ->paginate(setting('forumpost'));
 
         // Кураторы

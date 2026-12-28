@@ -25,6 +25,7 @@ class GuestbookController extends Controller
         $posts = Guestbook::query()
             ->active()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'editUser', 'files')
             ->paginate(10);
 

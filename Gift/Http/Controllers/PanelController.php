@@ -20,6 +20,7 @@ class PanelController extends AdminController
     {
         $gifts = Gift::query()
             ->orderBy('price')
+            ->orderBy('id')
             // Подарок — две ячейки, в ряду 3 или 2 подарка: 48 делится на оба, ряды полные
             ->paginate(48);
 

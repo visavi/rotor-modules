@@ -73,6 +73,7 @@ class TopicController extends Controller
             ->where('topic_id', $topic->id)
             ->with('files', 'user', 'editUser', 'poll')
             ->orderBy('created_at')
+            ->orderBy('id')
             ->paginate(setting('forumpost'));
 
         // Права на правку сообщения смотрят на его тему: без связи — запрос на каждое
@@ -81,7 +82,7 @@ class TopicController extends Controller
         if ($posts->onFirstPage()) {
             $firstPost = $posts->first();
         } else {
-            $firstPost = Post::query()->where('topic_id', $topic->id)->orderBy('created_at')->first();
+            $firstPost = Post::query()->where('topic_id', $topic->id)->orderBy('created_at')->orderBy('id')->first();
         }
 
         if ($user && $topic->bookmark_posts && $topic->count_posts > $topic->bookmark_posts) {

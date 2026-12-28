@@ -28,6 +28,7 @@ class NewsController extends Controller
         $news = News::query()
             ->withUserVote()
             ->orderByDesc('news.created_at')
+            ->orderByDesc('news.id')
             ->with('user', 'files')
             ->paginate(setting('postnews'));
 
@@ -78,6 +79,7 @@ class NewsController extends Controller
             ->where('relate_type', News::$morphName)
             ->leftJoin('news', 'comments.relate_id', 'news.id')
             ->orderByDesc('comments.created_at')
+            ->orderByDesc('comments.id')
             ->with('user')
             ->capped()
             ->paginate(setting('comments_per_page'));

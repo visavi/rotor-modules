@@ -34,6 +34,7 @@ class PhotoApiController extends Controller
             ->when($user, static fn ($query, User $user) => $query->where('photos.user_id', $user->id))
             ->withUserVote()
             ->orderBy(...$orderBy)
+            ->orderBy('photos.id', $orderBy[1])
             ->with('user', 'files')
             ->paginate($this->apiPerPage($request));
 

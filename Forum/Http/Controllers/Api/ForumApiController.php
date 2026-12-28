@@ -60,6 +60,7 @@ class ForumApiController extends Controller
             ->with('user', 'lastPost.user')
             ->orderByDesc('locked')
             ->orderBy('updated_at', $this->apiOrder($request, 'desc'))
+            ->orderBy('id', $this->apiOrder($request, 'desc'))
             ->paginate($this->apiPerPage($request));
 
         Topic::loadCurators($topics->items());
@@ -82,6 +83,9 @@ class ForumApiController extends Controller
             ->when($user, static fn (Builder $query, User $user) => $query->where('user_id', $user->id))
             ->with(self::LIST_RELATIONS)
             ->orderBy(...$orderBy)
+            // Дата перед id — под индекс: без неё сортировка по сообщениям читает всю таблицу
+            ->orderBy('topics.updated_at', $orderBy[1])
+            ->orderBy('topics.id', $orderBy[1])
             ->when(! $user, static fn (Builder $query) => $query->capped())
             ->paginate($this->apiPerPage($request));
 
@@ -107,6 +111,9 @@ class ForumApiController extends Controller
             ->when($period > 0, static fn (Builder $query) => $query->where('posts.created_at', '>', now()->subDays($period)))
             ->with('user', 'files', 'topic')
             ->orderBy(...$orderBy)
+            // Дата перед id — под индекс: без неё сортировка по рейтингу читает всю таблицу
+            ->orderBy('posts.created_at', $orderBy[1])
+            ->orderBy('posts.id', $orderBy[1])
             ->when(! $user, static fn (Builder $query) => $query->capped())
             ->paginate($this->apiPerPage($request));
 
@@ -124,6 +131,7 @@ class ForumApiController extends Controller
             ->where('bookmarks.user_id', auth()->id())
             ->with(self::LIST_RELATIONS)
             ->orderBy('topics.updated_at', $this->apiOrder($request, 'desc'))
+            ->orderBy('topics.id', $this->apiOrder($request, 'desc'))
             ->paginate($this->apiPerPage($request));
 
         Topic::loadCurators($topics->items());
@@ -147,6 +155,7 @@ class ForumApiController extends Controller
             ->where('posts.topic_id', $id)
             ->with('user', 'files')
             ->orderBy('posts.created_at', $this->apiOrder($request, 'asc'))
+            ->orderBy('posts.id', $this->apiOrder($request, 'asc'))
             ->paginate($this->apiPerPage($request));
 
         return PostResource::collection($posts)

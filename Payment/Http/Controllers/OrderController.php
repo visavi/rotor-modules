@@ -17,6 +17,7 @@ class OrderController extends Controller
     {
         $orders = Order::query()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user')
             ->paginate(10);
 

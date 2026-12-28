@@ -77,6 +77,7 @@ class ArticleApiController extends Controller
             ->when($tag !== '', static fn ($query) => $query->whereHas('tags', static fn ($query) => $query->where('name', $tag)))
             ->withUserVote()
             ->orderBy(...$orderBy)
+            ->orderBy('articles.id', $orderBy[1])
             ->with('user', 'category.parent', 'tags', 'files')
             ->paginate($this->apiPerPage($request));
 

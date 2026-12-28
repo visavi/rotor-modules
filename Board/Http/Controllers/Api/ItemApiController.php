@@ -57,6 +57,7 @@ class ItemApiController extends Controller
             // Истёкшие объявления в списках не показываются
             ->where('expires_at', '>', now())
             ->orderBy(...$orderBy)
+            ->orderBy('items.id', $orderBy[1])
             ->with('user', 'category.parent', 'files')
             ->paginate($this->apiPerPage($request));
 

@@ -29,6 +29,7 @@ class ChatController extends AdminController
 
         $posts = Chat::query()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'editUser')
             ->paginate(setting('chatpost'));
 

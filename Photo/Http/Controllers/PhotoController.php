@@ -40,6 +40,7 @@ class PhotoController extends Controller
         $photos = Photo::query()
             ->withUserVote()
             ->orderBy(...$orderBy)
+            ->orderBy('photos.id', $orderBy[1])
             ->with('user', 'files')
             ->paginate(setting('fotolist'))
             ->appends(compact('sort', 'order'));
@@ -153,6 +154,7 @@ class PhotoController extends Controller
             ->join('users', 'photos.user_id', 'users.id')
             ->groupBy('user_id')
             ->orderByDesc('cnt')
+            ->orderByDesc('photos.user_id')
             ->with('user')
             ->paginate(setting('photogroup'));
 
@@ -170,6 +172,7 @@ class PhotoController extends Controller
         $photos = Photo::query()
             ->where('user_id', $user->id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'files')
             ->paginate(setting('fotolist'))
             ->appends(['user' => $user->login]);
@@ -189,6 +192,7 @@ class PhotoController extends Controller
             ->where('relate_type', Photo::$morphName)
             ->leftJoin('photos', 'comments.relate_id', 'photos.id')
             ->orderByDesc('comments.created_at')
+            ->orderByDesc('comments.id')
             ->with('user', 'relate')
             ->capped()
             ->paginate(setting('comments_per_page'));
@@ -210,6 +214,7 @@ class PhotoController extends Controller
             ->where('comments.user_id', $user->id)
             ->leftJoin('photos', 'comments.relate_id', 'photos.id')
             ->orderByDesc('comments.created_at')
+            ->orderByDesc('comments.id')
             ->with('user', 'relate')
             ->paginate(setting('comments_per_page'))
             ->appends(['user' => $user->login]);

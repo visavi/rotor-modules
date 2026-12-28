@@ -26,6 +26,7 @@ class SocialController extends Controller
             ->when($provider, static fn ($query) => $query->where('provider', $provider))
             ->orderByDesc('last_login_at')
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user')
             ->paginate(setting('userlist'))
             ->appends(['provider' => $provider ?: null]);

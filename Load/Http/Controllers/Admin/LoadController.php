@@ -155,6 +155,7 @@ class LoadController extends AdminController
             ->active()
             ->where('category_id', $category->id)
             ->orderBy(...$orderBy)
+            ->orderBy('downs.id', $orderBy[1])
             ->with('user')
             ->paginate(setting('downlist'))
             ->appends(compact('sort', 'order'));
@@ -239,6 +240,7 @@ class LoadController extends AdminController
         $downs = Down::query()
             ->active(false)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'category', 'files')
             ->paginate(setting('downlist'));
 

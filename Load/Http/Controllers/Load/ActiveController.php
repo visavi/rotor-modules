@@ -29,6 +29,7 @@ class ActiveController extends Controller
             ->active($active)
             ->where('user_id', $user->id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('category', 'user', 'poll')
             ->paginate(setting('downlist'))
             ->appends([
@@ -63,6 +64,7 @@ class ActiveController extends Controller
             ->join('downs', 'comments.relate_id', 'downs.id')
             ->where('downs.active', true)
             ->orderByDesc('comments.created_at')
+            ->orderByDesc('comments.id')
             ->with('user', 'poll')
             ->paginate(setting('comments_per_page'))
             ->appends(['user' => $user->login]);

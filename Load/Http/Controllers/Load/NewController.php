@@ -26,6 +26,7 @@ class NewController extends Controller
             ->active()
             ->with('user', 'category', 'poll')
             ->orderBy(...$orderBy)
+            ->orderBy('downs.id', $orderBy[1])
             ->paginate(setting('downlist'))
             ->appends(compact('sort', 'order'));
 
@@ -43,6 +44,7 @@ class NewController extends Controller
             ->join('downs', 'comments.relate_id', 'downs.id')
             ->where('downs.active', true)
             ->orderByDesc('comments.created_at')
+            ->orderByDesc('comments.id')
             ->with('user', 'poll')
             ->capped()
             ->paginate(setting('comments_per_page'));

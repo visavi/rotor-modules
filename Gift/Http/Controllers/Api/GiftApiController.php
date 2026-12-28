@@ -29,6 +29,7 @@ class GiftApiController extends Controller
     {
         $gifts = Gift::query()
             ->orderBy('price')
+            ->orderBy('id')
             ->paginate($this->apiPerPage($request, (int) setting('gift_per_page')));
 
         return response()->json([

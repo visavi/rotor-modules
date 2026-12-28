@@ -31,6 +31,7 @@ class TransferApiController extends Controller
             ->where('user_id', $userId)
             ->orWhere('recipient_id', $userId)
             ->orderBy('created_at', $this->apiOrder($request, 'desc'))
+            ->orderBy('id', $this->apiOrder($request, 'desc'))
             ->with('user', 'recipientUser')
             ->paginate($this->apiPerPage($request));
 

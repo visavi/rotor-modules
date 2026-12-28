@@ -91,6 +91,7 @@ class ArticleController extends Controller
             ->active()
             ->where('category_id', $id)
             ->orderBy(...$orderBy)
+            ->orderBy('articles.id', $orderBy[1])
             ->with('user', 'poll')
             ->paginate(setting('blogpost'))
             ->appends(compact('sort', 'order'));
@@ -248,6 +249,7 @@ class ArticleController extends Controller
             ->with('user')
             ->groupBy('articles.user_id')
             ->orderByDesc('cnt')
+            ->orderByDesc('articles.user_id')
             ->paginate(setting('bloggroup'));
 
         return view('blog::articles/authors', compact('articles'));
@@ -317,6 +319,7 @@ class ArticleController extends Controller
             ->join('blogs', 'articles.category_id', 'blogs.id')
             ->where('articles.active', true)
             ->orderByDesc('created_at')
+            ->orderByDesc('articles.id')
             ->with('user', 'poll')
             ->paginate(setting('blogpost'));
 
@@ -359,6 +362,7 @@ class ArticleController extends Controller
         $articles = Article::query()
             ->active()
             ->orderBy(...$orderBy)
+            ->orderBy('articles.id', $orderBy[1])
             ->with('user', 'category', 'poll')
             ->paginate(setting('blogpost'))
             ->appends(compact('sort', 'order'));
@@ -377,6 +381,7 @@ class ArticleController extends Controller
             ->join('articles', 'comments.relate_id', 'articles.id')
             ->where('articles.active', true)
             ->orderByDesc('comments.created_at')
+            ->orderByDesc('comments.id')
             ->with('user', 'relate', 'poll')
             ->capped()
             ->paginate(setting('comments_per_page'));
@@ -402,6 +407,7 @@ class ArticleController extends Controller
             ->active($active)
             ->where('user_id', $user->id)
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'poll', 'category')
             ->paginate(setting('blogpost'))
             ->appends(['user' => $user->login]);
@@ -428,6 +434,7 @@ class ArticleController extends Controller
             ->join('articles', 'comments.relate_id', 'articles.id')
             ->where('articles.active', true)
             ->orderByDesc('comments.created_at')
+            ->orderByDesc('comments.id')
             ->with('user', 'relate', 'poll')
             ->paginate(setting('comments_per_page'))
             ->appends(['user' => $user->login]);
@@ -443,6 +450,7 @@ class ArticleController extends Controller
         $articles = Article::query()
             ->active()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'category.parent')
             ->paginate(setting('blogpost'));
 

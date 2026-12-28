@@ -55,6 +55,7 @@ class DownApiController extends Controller
             ->when($user, static fn ($query, User $user) => $query->where('downs.user_id', $user->id))
             ->withUserVote()
             ->orderBy(...$orderBy)
+            ->orderBy('downs.id', $orderBy[1])
             ->with('user', 'category.parent', 'files')
             ->paginate($this->apiPerPage($request));
 

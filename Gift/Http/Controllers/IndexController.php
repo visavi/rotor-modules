@@ -27,7 +27,9 @@ class IndexController extends Controller
         $perPage = (int) setting('gift_per_page');
 
         $gifts = Gift::query()
+            // Цены повторяются: без id подарок попадал сразу на несколько страниц
             ->orderBy('price')
+            ->orderBy('id')
             ->paginate($perPage);
 
         if ($user) {

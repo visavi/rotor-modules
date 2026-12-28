@@ -60,6 +60,7 @@ class BoardController extends Controller
             ->when($city !== '', static fn (Builder $query) => $query->where('city', $city))
             ->where('expires_at', '>', now())
             ->orderBy(...$orderBy)
+            ->orderBy('items.id', $orderBy[1])
             ->with('category', 'user', 'files')
             ->paginate(setting('boards_per_page'))
             ->appends(array_filter(compact('sort', 'order', 'city')));
@@ -283,6 +284,7 @@ class BoardController extends Controller
             ->where('user_id', $user->id)
             ->where('expires_at', $whereType, now())
             ->orderBy(...$orderBy)
+            ->orderBy('items.id', $orderBy[1])
             ->with('category', 'user', 'files')
             ->paginate(setting('boards_per_page'))
             ->appends(compact('type', 'sort', 'order'));

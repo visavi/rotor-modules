@@ -21,6 +21,7 @@ class PhotoController extends AdminController
     {
         $photos = Photo::query()
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->with('user', 'files')
             ->paginate(setting('fotolist'));
 
