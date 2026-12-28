@@ -50,11 +50,11 @@ class PrivacyTest extends ModuleTestCase
         $this->assertSame(1, PrivacyText::query()->count());
     }
 
-    public function testFooterHasLinkToConsentText(): void
+    public function testFooterHasLinkToPolicy(): void
     {
         $this->get('/rules')
             ->assertOk()
-            ->assertSeeInOrder(['app-footer', route('pages'), route('privacy.index'), route('users.index')], false);
+            ->assertSeeInOrder(['app-footer', route('pages'), route('privacy.policy'), route('users.index')], false);
     }
 
     public function testTemplateUsesSiteLanguage(): void
@@ -91,7 +91,8 @@ class PrivacyTest extends ModuleTestCase
             ->assertOk()
             ->assertSee('name="privacy"', false)
             ->assertSee('role="switch"', false)
-            ->assertSee(route('privacy.index'), false);
+            ->assertSee('href="' . route('privacy.index') . '"', false)
+            ->assertSee('href="' . route('privacy.policy') . '"', false);
     }
 
     public function testRegistrationRequiresConsent(): void
@@ -263,12 +264,56 @@ class PrivacyTest extends ModuleTestCase
         $this->assertSame(0, PrivacyText::query()->count());
     }
 
+    public function testPolicyIsFilledFromTemplateAndSeparateFromConsent(): void
+    {
+        $consent = PrivacyText::current();
+
+        $this->get('/privacy/policy')
+            ->assertOk()
+            ->assertSee('Мой сайт')
+            ->assertSee(__('privacy::privacy.operator_placeholder'))
+            ->assertSee(__('privacy::privacy.services_placeholder'))
+            ->assertDontSee('privacy::privacy.');
+
+        $policy = PrivacyText::query()->where('type', PrivacyText::TYPE_POLICY)->sole();
+
+        // Политика новее, но согласие берётся своё: иначе регистрация записала бы согласие с политикой
+        $this->assertGreaterThan($consent->id, $policy->id);
+        $this->assertSame($consent->id, PrivacyText::current()->id);
+    }
+
+    public function testBossEditsPolicyInPlace(): void
+    {
+        $this->travelTo(now()->subDay());
+        $policy = PrivacyText::policy();
+        $this->travelBack();
+        $this->actingAs($this->boss());
+
+        // Без правок дата редакции не меняется
+        $this->post('/admin/privacy/policy', ['text' => preg_replace('/>\s+</', '><', $policy->rawText())])->assertSessionHas('success');
+        $this->assertFalse($policy->refresh()->created_at->isToday());
+
+        $this->post('/admin/privacy/policy', ['text' => '<p>Наша политика</p>'])
+            ->assertRedirect(route('privacy.admin.policy'))
+            ->assertSessionHas('success');
+        $this->assertTrue($policy->refresh()->created_at->isToday());
+        $this->assertSame(1, PrivacyText::query()->count());
+
+        $this->get('/privacy/policy')->assertOk()->assertSee('Наша политика');
+        $this->get('/admin/privacy/policy')->assertOk()->assertSee('Наша политика');
+        // В версиях согласия политики нет
+        $this->get('/admin/privacy')->assertOk()->assertDontSee('/admin/privacy/' . $policy->id . '"', false);
+        $this->get('/admin/privacy/' . $policy->id)->assertNotFound();
+    }
+
     public function testOnlyBossEditsText(): void
     {
         $admin = User::factory()->create(['level' => User::ADMIN]);
 
         $this->actingAs($admin)->get('/admin/privacy')->assertForbidden();
         $this->actingAs($admin)->post('/admin/privacy', ['text' => '<p>Подмена</p>'])->assertForbidden();
+        $this->actingAs($admin)->get('/admin/privacy/policy')->assertForbidden();
+        $this->actingAs($admin)->post('/admin/privacy/policy', ['text' => '<p>Подмена</p>'])->assertForbidden();
 
         $this->assertSame(0, PrivacyText::query()->count());
     }

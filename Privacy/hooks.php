@@ -8,9 +8,9 @@ use Illuminate\Validation\Validator;
 use Modules\Privacy\Models\PrivacyConsent;
 use Modules\Privacy\Models\PrivacyText;
 
-// Ссылка в подвале, под «Полезной информацией»
+// Ссылка в подвале, под «Полезной информацией»: политика для всех, согласие — в форме регистрации
 Hook::add('footerColumnStart', static fn () => '<li>
-    <a class="footer-item" href="' . route('privacy.index') . '">' . __('privacy::privacy.footer_link') . '</a>
+    <a class="footer-item" href="' . route('privacy.policy') . '">' . __('privacy::privacy.footer_link') . '</a>
 </li>');
 
 // Галочка согласия в форме регистрации

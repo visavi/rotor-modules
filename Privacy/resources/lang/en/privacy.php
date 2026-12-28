@@ -2,7 +2,7 @@
 
 return [
     'title'       => 'Consent to personal data processing',
-    'footer_link' => 'Personal data',
+    'footer_link' => 'Privacy policy',
     'admin_title' => 'Personal data',
     'version'     => 'Version :id of :date',
 
@@ -34,4 +34,36 @@ return [
     'consents_count' => 'Consents',
     'text_unchanged' => 'The text has not changed, no new version was created',
     'version_saved'  => 'Version :id saved',
+
+    'tab_consent'  => 'Consent',
+    'tab_policy'   => 'Policy',
+    'view_policy'  => 'Open policy page',
+    'policy_saved' => 'The policy has been saved',
+    'policy_title' => 'Personal data processing policy',
+    'policy_date'  => 'Revision of :date',
+    'policy_hint'  => 'Replace the values in square brackets with the controller, a contact and third-party services, and check that the text matches your site.',
+
+    // Policy template: the owner edits it in the admin panel
+    'services_placeholder'  => '[list them: payments, visitor counters, advertising, social login — or write "none"]',
+    'policy_intro'          => 'This policy describes what personal data of visitors and users the site ":site" (:url) processes, why and for how long. The personal data controller is :operator.',
+    'policy_visitors_title' => 'Data of all visitors',
+    'policy_visitors'       => 'IP address, browser and device information, addresses of opened pages and the time of the visit. It is collected automatically when the site is opened.',
+    'policy_users_title'    => 'Data of registered users',
+    'policy_users'          => 'Login, email address, information the user provides in the profile, their publications and messages. The password is stored as a hash and cannot be read from the site database.',
+    'policy_cookies_title'  => 'Cookies',
+    'policy_cookies'        => 'They are needed to log in, protect forms and remember settings such as language and theme. You can disable them in the browser, but then you will not be able to log in.',
+    'policy_purposes_title' => 'Purposes of processing',
+    'policy_purposes'       => 'Registration and account maintenance, operation of site features, replying to requests, visitor statistics, ensuring security and preventing abuse.',
+    'policy_basis_title'    => 'Legal basis',
+    'policy_basis'          => 'The consent given by the user at registration, performance of the agreement with the user and legal requirements.',
+    'policy_actions_title'  => 'Actions with data',
+    'policy_actions'        => 'Collection, recording, organisation, accumulation, storage, updating, retrieval, use, anonymisation, blocking, deletion and destruction — with or without automated means. Only the controller and the site administration have access to the data.',
+    'policy_services_title' => 'Third-party services',
+    'policy_services'       => 'Services that receive data while the site is running: :services. In other cases data is transferred to third parties only if required by law.',
+    'policy_term_title'     => 'Storage and deletion',
+    'policy_term'           => 'Account data is stored until the account is deleted or consent is withdrawn, technical data — no longer than the purposes of processing require. After that the data is deleted or anonymised.',
+    'policy_rights_title'   => 'Your rights',
+    'policy_rights'         => 'You can find out what data about you is stored, correct or delete it and withdraw your consent. To do so, send a request to the controller at :contact.',
+    'policy_changes_title'  => 'Changes to the policy',
+    'policy_changes'        => 'The controller may change the policy. The current revision is always available on this page.',
 ];

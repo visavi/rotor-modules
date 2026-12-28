@@ -19,4 +19,14 @@ class PrivacyController extends Controller
 
         return view('privacy::index', compact('version'));
     }
+
+    /**
+     * Политика обработки персональных данных
+     */
+    public function policy(): View
+    {
+        $policy = PrivacyText::policy();
+
+        return view('privacy::policy', compact('policy'));
+    }
 }

@@ -19,4 +19,6 @@
     <div class="text-muted fst-italic mb-3">
         {{ __('privacy::privacy.version', ['id' => $version->id, 'date' => dateFixed($version->created_at, 'd.m.Y', true)]) }}
     </div>
+
+    <p><a href="{{ route('privacy.policy') }}">{{ __('privacy::privacy.policy_title') }}</a></p>
 @stop

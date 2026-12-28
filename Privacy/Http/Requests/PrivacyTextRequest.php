@@ -8,7 +8,7 @@ use App\Rules\TextLengthRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Новая версия текста согласия
+ * Текст согласия или политики
  */
 class PrivacyTextRequest extends FormRequest
 {

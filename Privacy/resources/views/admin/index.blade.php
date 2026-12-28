@@ -13,6 +13,8 @@
 @stop
 
 @section('content')
+    @include('privacy::admin/_tabs', ['active' => 'consent'])
+
     <div class="alert alert-info">
         {{ __('privacy::privacy.editor_hint') }}<br>
         {{ __('privacy::privacy.version_hint') }}

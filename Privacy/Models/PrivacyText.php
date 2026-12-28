@@ -11,11 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Версия текста согласия на обработку персональных данных
+ * Тексты о персональных данных: версии согласия и политика обработки
  *
- * Версии только добавляются: по text_id согласия видно, какой именно текст принял пользователь
+ * Версии согласия только добавляются: по text_id видно, какой именно текст принял пользователь.
+ * Политику никто не принимает: она одна и правится на месте
  *
  * @property int             $id
+ * @property string          $type
  * @property string          $text
  * @property CarbonImmutable $created_at
  */
@@ -23,6 +25,10 @@ class PrivacyText extends Model
 {
     /** @use HasFactory<\Modules\Privacy\Tests\Factories\PrivacyTextFactory> */
     use HasFactory;
+
+    public const string TYPE_CONSENT = 'consent';
+
+    public const string TYPE_POLICY = 'policy';
 
     /**
      * The name of the "updated at" column.
@@ -53,12 +59,29 @@ class PrivacyText extends Model
     }
 
     /**
-     * Действующая версия. Пока владелец не правил текст, первая собирается из шаблона модуля
+     * Действующая версия согласия
      */
     public static function current(): self
     {
-        return self::query()->latest('id')->first() ?? self::query()->create([
-            'text' => view('privacy::_template', [
+        return self::latestOrTemplate(self::TYPE_CONSENT, 'privacy::_template');
+    }
+
+    /**
+     * Политика обработки персональных данных
+     */
+    public static function policy(): self
+    {
+        return self::latestOrTemplate(self::TYPE_POLICY, 'privacy::_policy_template');
+    }
+
+    /**
+     * Последний текст. Пока владелец его не правил, первый собирается из шаблона модуля
+     */
+    private static function latestOrTemplate(string $type, string $template): self
+    {
+        return self::query()->where('type', $type)->latest('id')->first() ?? self::query()->create([
+            'type' => $type,
+            'text' => view($template, [
                 'site'   => setting('title'),
                 'url'    => url('/'),
                 'locale' => setting('language'),

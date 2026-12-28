@@ -4,4 +4,5 @@
         {!! __('privacy::privacy.accept', ['link' => '<a href="' . route('privacy.index') . '" target="_blank">' . e(__('privacy::privacy.accept_link')) . '</a>']) !!}
     </label>
     <div class="invalid-feedback">{{ textError('privacy') }}</div>
+    <div class="form-text"><a href="{{ route('privacy.policy') }}" target="_blank">{{ __('privacy::privacy.policy_title') }}</a></div>
 </div>
