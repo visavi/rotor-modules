@@ -8,6 +8,8 @@
             <li class="breadcrumb-item"><a href="/"><i class="fas fa-home"></i></a></li>
             @if ($order->type === \Modules\Payment\Models\Order::TYPE_BALANCE)
                 <li class="breadcrumb-item"><a href="/payments/balance">{{ __('payment::payments.balance.title') }}</a></li>
+            @elseif (in_array($order->type, \Modules\Payment\Models\Order::APPEARANCE_TYPES, true))
+                <li class="breadcrumb-item"><a href="/settings#tab-appearance">{{ __('payment::payments.appearance.title') }}</a></li>
             @else
                 <li class="breadcrumb-item"><a href="/payments/advert">{{ __('payment::payments.paid_adverts.create_advert') }}</a></li>
             @endif

@@ -552,7 +552,7 @@ class PaymentSmokeTest extends ModuleTestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post('/payments/balance', ['amount' => 150, 'email' => 'test@example.com'])
+            ->post('/payments/balance', ['amount' => 150])
             ->assertRedirect('https://yookassa.test/confirm');
 
         $order = Order::query()->where('payment_id', 'pay-456')->first();
@@ -562,7 +562,22 @@ class PaymentSmokeTest extends ModuleTestCase
         $this->assertSame($user->id, $order->user_id);
         // 150 рублей по курсу 10
         $this->assertSame(150, $order->amount);
+        // Чек уходит на адрес из профиля
+        $this->assertSame($user->email, $order->email);
         $this->assertSame(1500, $order->data['coins']);
+    }
+
+    public function testBalanceAsksEmailWhenProfileHasNone(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/payments/balance')->assertOk()->assertDontSee('name="receipt_email"', false);
+
+        $this->actingAs(User::factory()->create(['email' => null]))->get('/payments/balance')->assertOk()->assertSee('name="receipt_email"', false);
+        $this->post('/payments/balance', ['amount' => 100])->assertSessionHasErrors('receipt_email');
+
+        // Неверный адрес из старого профиля не уходит в ЮКассу молча
+        $this->actingAs(User::factory()->create(['email' => 'user@localhost']))->get('/payments/balance')->assertOk()->assertSee('name="receipt_email"', false);
+        $this->post('/payments/balance', ['amount' => 100])->assertSessionHasErrors('receipt_email');
+        $this->assertDatabaseCount('orders', 0);
     }
 
     public function testBalancePayFailedMarksOrderError(): void
@@ -650,6 +665,126 @@ class PaymentSmokeTest extends ModuleTestCase
 
         $text = Message::query()->where('user_id', $user->id)->where('author_id', 0)->value('text');
         $this->assertStringContainsString('Баланс пополнен', (string) $text);
+    }
+
+    public function testAppearanceFormOnlyWithoutPoints(): void
+    {
+        $user = $this->createAppearanceBuyer();
+
+        // Статус не продаётся: цена не задана
+        $this->actingAs($user)
+            ->get('/settings')
+            ->assertOk()
+            ->assertSee('/payments/appearance/color')
+            ->assertDontSee('/payments/appearance/status');
+        $this->post('/payments/appearance/status', ['status' => 'Новичок'])->assertNotFound();
+        $this->post('/payments/appearance/level', ['level' => 'boss'])->assertNotFound();
+
+        // Актива хватает — меняется за монеты, как обычно
+        $user->update(['point' => 500]);
+        $this->get('/settings')->assertOk()->assertDontSee('/payments/appearance/color');
+    }
+
+    public function testAppearancePayAndWebhook(): void
+    {
+        $user = $this->createAppearanceBuyer();
+
+        Http::fake([
+            'api.yookassa.ru/v3/payments' => Http::response([
+                'id'           => 'pay-789',
+                'status'       => YooKassaService::PENDING,
+                'confirmation' => ['confirmation_url' => 'https://yookassa.test/confirm'],
+            ]),
+            'api.yookassa.ru/v3/payments/pay-789' => Http::response(['id' => 'pay-789', 'status' => YooKassaService::SUCCEEDED]),
+        ]);
+
+        $this->actingAs($user)
+            ->post('/payments/appearance/color', ['color' => '#123456'])
+            ->assertRedirect('https://yookassa.test/confirm');
+
+        $order = Order::query()->where('payment_id', 'pay-789')->firstOrFail();
+        $this->assertSame(Order::TYPE_COLOR, $order->type);
+        $this->assertSame(100, $order->amount);
+        $this->assertSame($user->email, $order->email);
+        $this->assertNull($user->fresh()->color);
+        $this->get('/payments/status?token=' . $order->token)->assertOk()->assertSee('/settings#tab-appearance');
+
+        $webhook = ['event' => 'payment.succeeded', 'object' => ['id' => 'pay-789']];
+        $this->post('/payments/webhook', $webhook)->assertNoContent(200);
+        $this->assertSame('#123456', $user->fresh()->color);
+        $this->assertSame(0, $user->fresh()->money);
+
+        // Повторное уведомление не возвращает цвет, который покупатель уже убрал
+        $this->actingAs($user->fresh())->post('/accounts/editcolor', ['color' => ''])->assertSessionHasNoErrors();
+        $this->post('/payments/webhook', $webhook)->assertNoContent(200);
+        $this->assertNull($user->fresh()->color);
+    }
+
+    public function testAppearanceAsksEmailWhenProfileHasNone(): void
+    {
+        Http::fake(['api.yookassa.ru/v3/payments' => Http::response([
+            'id'           => 'pay-790',
+            'status'       => YooKassaService::PENDING,
+            'confirmation' => ['confirmation_url' => 'https://yookassa.test/confirm'],
+        ])]);
+
+        $this->actingAs($this->createAppearanceBuyer())->get('/settings')->assertOk()->assertDontSee('id="color-email"', false);
+
+        $this->actingAs($this->createAppearanceBuyer(['email' => null]))->get('/settings')->assertOk()->assertSee('id="color-email"', false);
+        // Имя своё: ошибка формы смены email на той же странице не должна попасть сюда
+        $this->get('/settings')->assertSee('name="receipt_email"', false);
+        $this->post('/payments/appearance/color', ['color' => '#123456'])->assertSessionHasErrors('receipt_email');
+        $this->post('/payments/appearance/color', ['color' => '#123456', 'receipt_email' => 'test@example.com'])
+            ->assertRedirect('https://yookassa.test/confirm');
+        $this->assertDatabaseHas('orders', ['payment_id' => 'pay-790', 'email' => 'test@example.com']);
+    }
+
+    public function testPaidStatusIsShownWithoutPoints(): void
+    {
+        $user = $this->createAppearanceBuyer();
+        // Кеш статусов уже собран без покупателя
+        $this->assertArrayNotHasKey($user->id, $user->getStatuses(3600));
+
+        $this->createOrder([
+            'user_id' => $user->id,
+            'type'    => Order::TYPE_STATUS,
+            'amount'  => 50,
+            'data'    => ['type' => Order::TYPE_STATUS, 'value' => 'Новичок', 'prices' => ['total' => 50]],
+        ]);
+        Http::fake(['api.yookassa.ru/v3/payments/pay-123' => Http::response(['id' => 'pay-123', 'status' => YooKassaService::SUCCEEDED])]);
+
+        $this->post('/payments/webhook', ['event' => 'payment.succeeded', 'object' => ['id' => 'pay-123']])->assertNoContent(200);
+
+        $this->assertStringContainsString('Новичок', $user->getStatuses(3600)[$user->id] ?? '');
+    }
+
+    public function testAppearancePayInvalid(): void
+    {
+        $this->overrideSetting('payment_appearance_status', 50);
+        $user = $this->createAppearanceBuyer(['color' => '#123456']);
+        $this->actingAs($user);
+
+        foreach (['color' => ['', 'red', '#123456', ['#654321']], 'status' => ['', 'ab', str_repeat('a', 26)]] as $type => $values) {
+            foreach ($values as $value) {
+                $this->post('/payments/appearance/' . $type, [$type => $value])
+                    ->assertRedirect('settings#tab-appearance')
+                    ->assertSessionHasErrors($type);
+            }
+        }
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    /**
+     * Покупатель без актива и монет, цвет ника продаётся за 100
+     */
+    private function createAppearanceBuyer(array $attributes = []): User
+    {
+        $this->overrideSetting('payment_appearance_color', 100);
+        $this->overrideSetting('editcolorpoint', 500);
+        $this->overrideSetting('editstatuspoint', 500);
+
+        return User::factory()->create(['point' => 0, 'money' => 0, 'timebonus' => now(), ...$attributes]);
     }
 
     public function testProfileShowsBalanceLink(): void

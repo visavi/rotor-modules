@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Payment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Exception;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -36,14 +38,16 @@ class BalanceController extends Controller
     /**
      * Пополнение баланса
      */
-    public function index(): View
+    public function index(#[CurrentUser] User $user): View
     {
         $rate = $this->paymentService->getBalanceRate();
         $min = $this->paymentService->getBalanceMin();
         $max = $this->paymentService->getBalanceMax();
         $amount = $this->paymentService->getBalanceDefault();
 
-        return view('payment::balance/index', compact('rate', 'min', 'max', 'amount'));
+        $profileEmail = $this->paymentService->getProfileEmail($user);
+
+        return view('payment::balance/index', compact('rate', 'min', 'max', 'amount', 'profileEmail'));
     }
 
     /**
@@ -61,7 +65,7 @@ class BalanceController extends Controller
             $order = $this->orderService->createOrder([
                 'type'        => Order::TYPE_BALANCE,
                 'coins'       => $coins,
-                'email'       => $validated['email'],
+                'email'       => $request->email(),
                 'description' => __('payment::payments.balance.order_description', [
                     'money' => plural($coins, setting('moneyname')),
                 ]),

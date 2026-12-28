@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Modules\Payment\Services;
 
 use App\Models\User;
+use App\Rules\EmailRule;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Modules\Payment\Models\Order;
 use Modules\Payment\Models\PaidAdvert;
@@ -72,7 +75,9 @@ class PaymentService
             Order::TYPE_ADVERT  => $this->createAdvert($order),
             Order::TYPE_BALANCE => $this->creditBalance($order),
             Order::TYPE_CARD    => $this->createCard($order),
-            default             => null,
+            Order::TYPE_STATUS,
+            Order::TYPE_COLOR => $this->applyAppearance($order),
+            default           => null,
         };
     }
 
@@ -268,6 +273,47 @@ class PaymentService
         $user->sendMessage(null, __('payment::payments.balance.credited', [
             'money' => plural($coins, setting('moneyname')),
         ], $user->language ?: null));
+    }
+
+    /**
+     * Ставит оплаченный статус или цвет ника
+     */
+    public function applyAppearance(Order $order): void
+    {
+        $user = User::query()->find($order->user_id);
+
+        if (! $user) {
+            Log::warning('Payment: appearance order without user', ['order_id' => $order->id]);
+
+            return;
+        }
+
+        $user->update([$order->type => $order->data['value']]);
+
+        // После коммита: иначе параллельный запрос собрал бы кеш со старым статусом
+        if ($order->type === Order::TYPE_STATUS) {
+            DB::afterCommit(static fn () => clearCache('status'));
+        }
+    }
+
+    /**
+     * Email из профиля для чека, null — пуст или не подходит, тогда его спрашивает форма
+     *
+     * У старых и перенесённых аккаунтов адрес бывает неверным, а ЮКасса с таким платёж не создаст
+     */
+    public function getProfileEmail(?User $user): ?string
+    {
+        $email = $user?->email;
+
+        return Validator::make(['email' => $email], ['email' => ['required', new EmailRule(), 'max:100']])->passes() ? $email : null;
+    }
+
+    /**
+     * Цена статуса или цвета ника в рублях, 0 — не продаётся
+     */
+    public function getAppearancePrice(string $type): int
+    {
+        return (int) setting('payment_appearance_' . $type, 0);
     }
 
     /**

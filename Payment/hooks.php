@@ -78,6 +78,26 @@ Hook::add('userPersonalEnd', static fn () => app(PaymentService::class)->isBalan
     ])->render()
     : '');
 
+// Не хватает актива на статус или цвет ника: их можно купить за деньги
+foreach (['settingUserStatus' => Order::TYPE_STATUS, 'settingUserColor' => Order::TYPE_COLOR] as $hookName => $type) {
+    Hook::add($hookName, static function (User $user) use ($type): string {
+        if ($user->point >= (int) setting('edit' . $type . 'point')) {
+            return '';
+        }
+
+        $paymentService = app(PaymentService::class);
+        $price = $paymentService->getAppearancePrice($type);
+
+        if ($price <= 0) {
+            return '';
+        }
+
+        $profileEmail = $paymentService->getProfileEmail($user);
+
+        return view('payment::appearance/_form', compact('type', 'price', 'user', 'profileEmail'))->render();
+    });
+}
+
 // Виджет платежей на главной админки: считается сумма, а не число заказов
 Registry::widget('orders', static fn (int $days): array => [
     'label' => __('payment::payments.payment'),

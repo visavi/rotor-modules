@@ -24,6 +24,7 @@ return [
     'settings'                   => 'Payment settings',
     'yookassa_shop_id'           => 'YooKassa - shop identifier (shopId)',
     'yookassa_secret_key'        => 'YooKassa - secret key',
+    'receipt_email'              => 'Email for the receipt',
     'empty_orders'               => 'No orders yet!',
     'technical_info'             => 'Technical information',
     'statuses'                   => [
@@ -37,6 +38,16 @@ return [
         'advert'  => 'Advertising',
         'balance' => 'Balance top-up',
         'card'    => 'Advert banner',
+        'status'  => 'Status',
+        'color'   => 'Nickname color',
+    ],
+    'appearance' => [
+        'title'        => 'Status and nickname color',
+        'buy'          => 'Buy for :price :currency',
+        'hint'         => 'No assets needed. You pay for a single change, the status or color appears right after the payment',
+        'price_hint'   => 'Sold to users without enough assets. 0 — not for sale',
+        'order_status' => 'Personal status “:value”',
+        'order_color'  => 'Nickname color :value',
     ],
     'balance' => [
         'title'             => 'Top up balance',

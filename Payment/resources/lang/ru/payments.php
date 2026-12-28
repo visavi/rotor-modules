@@ -24,6 +24,7 @@ return [
     'settings'                   => 'Настройки платежей',
     'yookassa_shop_id'           => 'YooKassa - идентификатор магазина (shopId)',
     'yookassa_secret_key'        => 'YooKassa - секретный ключ',
+    'receipt_email'              => 'Email для чека',
     'empty_orders'               => 'Заказов еще нет!',
     'technical_info'             => 'Техническая информация',
     'statuses'                   => [
@@ -37,6 +38,16 @@ return [
         'advert'  => 'Реклама',
         'balance' => 'Пополнение баланса',
         'card'    => 'Рекламный баннер',
+        'status'  => 'Статус',
+        'color'   => 'Цвет ника',
+    ],
+    'appearance' => [
+        'title'        => 'Статус и цвет ника',
+        'buy'          => 'Купить за :price :currency',
+        'hint'         => 'Актив не нужен. Оплачивается одна смена, статус или цвет появится сразу после оплаты',
+        'price_hint'   => 'Продаётся тем, кому не хватает актива. 0 — не продаётся',
+        'order_status' => 'Персональный статус «:value»',
+        'order_color'  => 'Цвет ника :value',
     ],
     'balance' => [
         'title'             => 'Пополнение баланса',

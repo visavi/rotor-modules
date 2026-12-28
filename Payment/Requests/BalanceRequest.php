@@ -2,12 +2,13 @@
 
 namespace Modules\Payment\Requests;
 
-use App\Rules\EmailRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\Payment\Services\PaymentService;
 
 class BalanceRequest extends FormRequest
 {
+    use ReceiptEmailTrait;
+
     /**
      * Get the validation rules that apply to the request.
      */
@@ -23,7 +24,7 @@ class BalanceRequest extends FormRequest
                 'min:' . $paymentService->getBalanceMin(),
                 'max:' . $paymentService->getBalanceMax(),
             ],
-            'email' => ['required', new EmailRule(), 'max:100'],
+            ...$this->emailRules(),
         ];
     }
 

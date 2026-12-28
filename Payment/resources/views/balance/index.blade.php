@@ -29,11 +29,7 @@
                 <div class="form-text">{{ __('payment::payments.balance.amount_hint', ['min' => $min, 'max' => number_format($max, 0, ',', ' '), 'currency' => setting('currency')]) }}</div>
             </div>
 
-            <div class="mb-3">
-                <label for="email" class="form-label">Email:</label>
-                <input class="form-control{{ hasError('email') }}" id="email" name="email" type="text" value="{{ old('email', auth()->user()?->email) }}" maxlength="100" required>
-                <div class="invalid-feedback">{{ textError('email') }}</div>
-            </div>
+            @include('payment::_receipt_email', ['id' => 'email'])
 
             <div class="mb-3">
                 <span class="fw-bold">{{ __('payment::payments.balance.you_get') }}:</span>

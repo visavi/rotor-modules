@@ -84,6 +84,18 @@
             <div class="invalid-feedback">{{ textError('sets.payment_balance_min') }}</div>
         </div>
 
+        <h5 class="mt-4">{{ __('payment::payments.appearance.title') }}</h5>
+
+        @foreach (\Modules\Payment\Models\Order::APPEARANCE_TYPES as $type)
+            <div class="mb-3{{ hasError('sets.payment_appearance_' . $type) }}">
+                <label for="payment_appearance_{{ $type }}" class="form-label">{{ __('payment::payments.types.' . $type) }}, {{ setting('currency') }}:</label>
+
+                <input type="number" class="form-control" name="sets[payment_appearance_{{ $type }}]" id="payment_appearance_{{ $type }}" min="0" value="{{ old('sets.payment_appearance_' . $type, $settings['payment_appearance_' . $type] ?? 0) }}" required>
+                <div class="invalid-feedback">{{ textError('sets.payment_appearance_' . $type) }}</div>
+                <div class="form-text">{{ __('payment::payments.appearance.price_hint') }}</div>
+            </div>
+        @endforeach
+
         <h5 class="mt-4">{{ __('payment::payments.cards.title') }}</h5>
 
         @foreach (\Modules\Payment\Models\PaidAdvert::CARD_PLACES as $place)

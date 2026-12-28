@@ -2,12 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Payment\Http\Controllers\AdvertController;
+use Modules\Payment\Http\Controllers\AppearanceController;
 use Modules\Payment\Http\Controllers\BalanceController;
 use Modules\Payment\Http\Controllers\CardController;
 use Modules\Payment\Http\Controllers\OrderController;
 use Modules\Payment\Http\Controllers\PaidAdvertController;
 use Modules\Payment\Http\Controllers\PaymentController;
 use Modules\Payment\Http\Controllers\PaymentSettingController;
+use Modules\Payment\Models\Order;
 
 /* Уведомления ЮКассы — вне группы web: закрытый сайт и автобан по частоте запросов не давали
    зачислить оплату. Подделать уведомление нельзя, статус платежа спрашивается у самой ЮКассы.
@@ -31,7 +33,7 @@ Route::middleware('web')
 
 /* Моя реклама (ссылку покупать может и гость, но редактировать только авторизованный владелец),
    карточки (только авторизованным: картинку не проверяют заранее, нарушителя должно быть кого забанить)
-   и пополнение баланса: монеты зачисляются на счёт, гостю их некуда положить */
+   пополнение баланса и оформление ника: монеты, статус и цвет получает аккаунт, у гостя его нет */
 Route::middleware(['web', 'check.user'])
     ->prefix('payments')
     ->group(function () {
@@ -47,6 +49,10 @@ Route::middleware(['web', 'check.user'])
 
         Route::get('/balance', [BalanceController::class, 'index'])->name('payments.balance');
         Route::post('/balance', [BalanceController::class, 'pay']);
+
+        Route::post('/appearance/{type}', [AppearanceController::class, 'pay'])
+            ->whereIn('type', Order::APPEARANCE_TYPES)
+            ->name('payments.appearance');
     });
 
 /* Админка */

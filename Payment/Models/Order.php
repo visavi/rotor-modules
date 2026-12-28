@@ -41,6 +41,13 @@ class Order extends Model
 
     public const string TYPE_CARD = 'card';
 
+    public const string TYPE_STATUS = 'status';
+
+    public const string TYPE_COLOR = 'color';
+
+    /** Покупки оформления: тип совпадает с колонкой пользователя */
+    public const array APPEARANCE_TYPES = [self::TYPE_STATUS, self::TYPE_COLOR];
+
     /**
      * The attributes that aren't mass assignable.
      */
