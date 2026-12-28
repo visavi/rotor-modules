@@ -106,6 +106,20 @@ class PaymentSmokeTest extends ModuleTestCase
         $response->assertSee('410');
     }
 
+    public function testCalculateWithoutOptionalFields(): void
+    {
+        // Форма шлёт их всегда, но боты и скрипты присылают только обязательные
+        $response = $this->post('/payments/calculate', [
+            'place' => PaidAdvert::TOP,
+            'url'   => 'https://example.com',
+            'names' => ['Test advert name'],
+            'term'  => 10,
+            'email' => 'test@example.com',
+        ])->assertOk();
+
+        $this->assertEquals(350, $response->viewData('advert')['prices']['total']);
+    }
+
     public function testCalculateInvalid(): void
     {
         $this->post('/payments/calculate', [
