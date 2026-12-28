@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string          $type
  * @property string          $text
  * @property CarbonImmutable $created_at
+ * @property int|null        $consents_count
  */
 class PrivacyText extends Model
 {
@@ -88,6 +89,19 @@ class PrivacyText extends Model
             ])->render(),
             'created_at' => now(),
         ]);
+    }
+
+    /**
+     * Номер версии согласия
+     *
+     * Не id: в таблице лежит и политика, из-за неё после версии 1 шла бы сразу 3
+     */
+    public function number(): int
+    {
+        return self::query()
+            ->where('type', self::TYPE_CONSENT)
+            ->where('id', '<=', $this->id)
+            ->count();
     }
 
     /**

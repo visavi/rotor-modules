@@ -21,11 +21,12 @@
     </div>
 
     <div class="section-form mb-3 shadow">
-        <form action="{{ route('privacy.admin.index') }}" method="post">
+        {{-- Принятый текст сохранится новой версией: не дать вставить сюда политику по ошибке --}}
+        <form action="{{ route('privacy.admin.index') }}" method="post"@if ($current->consents_count) data-confirm="{{ __('privacy::privacy.version_confirm', ['count' => $current->consents_count]) }}"@endif>
             @csrf
             <div class="mb-3{{ hasError('text') }}">
                 <label for="text" class="form-label">
-                    {{ __('privacy::privacy.version', ['id' => $current->id, 'date' => dateFixed($current->created_at, 'd.m.Y', true)]) }}:
+                    {{ __('privacy::privacy.version', ['id' => $current->number(), 'date' => dateFixed($current->created_at, 'd.m.Y', true)]) }}:
                 </label>
                 {{-- Текст как сохранён: фильтры вывода не должны попасть в следующую версию --}}
                 <textarea class="form-control tiptap" id="text" rows="25" name="text" required>{{ old('text', $current->rawText()) }}</textarea>
@@ -43,7 +44,7 @@
         @foreach ($versions as $version)
             <div class="section-body border-bottom">
                 <a href="{{ route('privacy.admin.show', ['id' => $version->id]) }}">
-                    {{ __('privacy::privacy.version', ['id' => $version->id, 'date' => dateFixed($version->created_at, 'd.m.Y / H:i', true)]) }}
+                    {{ __('privacy::privacy.version', ['id' => $versions->total() - $versions->firstItem() + 1 - $loop->index, 'date' => dateFixed($version->created_at, 'd.m.Y / H:i', true)]) }}
                 </a>
                 @if ($version->id === $current->id)
                     <span class="badge bg-success">{{ __('privacy::privacy.current') }}</span>

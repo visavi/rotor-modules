@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', __('privacy::privacy.version', ['id' => $version->id, 'date' => dateFixed($version->created_at, 'd.m.Y', true)]))
+@section('title', __('privacy::privacy.version', ['id' => $version->number(), 'date' => dateFixed($version->created_at, 'd.m.Y', true)]))
 
 @section('breadcrumb')
     <nav>
@@ -8,7 +8,7 @@
             <li class="breadcrumb-item"><a href="/"><i class="fas fa-home"></i></a></li>
             <li class="breadcrumb-item"><a href="{{ route('admin.index') }}">{{ __('index.panel') }}</a></li>
             <li class="breadcrumb-item"><a href="{{ route('privacy.admin.index') }}">{{ __('privacy::privacy.admin_title') }}</a></li>
-            <li class="breadcrumb-item active">{{ __('privacy::privacy.version', ['id' => $version->id, 'date' => dateFixed($version->created_at, 'd.m.Y', true)]) }}</li>
+            <li class="breadcrumb-item active">{{ __('privacy::privacy.version', ['id' => $version->number(), 'date' => dateFixed($version->created_at, 'd.m.Y', true)]) }}</li>
         </ol>
     </nav>
 @stop

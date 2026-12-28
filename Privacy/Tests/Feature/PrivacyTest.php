@@ -45,7 +45,7 @@ class PrivacyTest extends ModuleTestCase
         $this->assertSame(5, substr_count($version->rawText(), '<p></p>'));
 
         $this->get('/privacy')
-            ->assertSee(__('privacy::privacy.version', ['id' => $version->id, 'date' => $version->created_at->format('d.m.Y')]));
+            ->assertSee(__('privacy::privacy.version', ['id' => 1, 'date' => $version->created_at->format('d.m.Y')]));
 
         $this->assertSame(1, PrivacyText::query()->count());
     }
@@ -211,6 +211,40 @@ class PrivacyTest extends ModuleTestCase
             ->get('/admin/privacy/' . $old->id)
             ->assertOk()
             ->assertSee('Первая версия');
+    }
+
+    public function testPolicyDoesNotTakeConsentVersionNumber(): void
+    {
+        $first = PrivacyText::current();
+        PrivacyConsent::factory()->create(['text_id' => $first->id]);
+        PrivacyText::policy();
+
+        // Политика лежит в той же таблице, но следующая версия согласия — вторая, а не третья
+        $this->actingAs($this->boss())
+            ->post('/admin/privacy', ['text' => '<p>Новое согласие</p>'])
+            ->assertSessionHas('success', __('privacy::privacy.version_saved', ['id' => 2]));
+
+        $date = now()->format('d.m.Y');
+        $this->get('/privacy')->assertSee(__('privacy::privacy.version', ['id' => 2, 'date' => $date]));
+        $this->get('/admin/privacy')->assertOk()
+            ->assertSeeInOrder([__('privacy::privacy.versions'), 'Версия 2 от', 'Версия 1 от'])
+            ->assertDontSee('Версия 3');
+        $this->get('/admin/privacy/' . $first->id)->assertOk()->assertSee('Версия 1 от');
+    }
+
+    public function testNewVersionAsksConfirmation(): void
+    {
+        $text = PrivacyText::factory()->create();
+        $this->actingAs($this->boss());
+
+        // Никто не соглашался: правка на месте, спрашивать нечего
+        $this->get('/admin/privacy')->assertOk()->assertDontSee('data-confirm="Это текст', false);
+
+        PrivacyConsent::factory()->count(2)->create(['text_id' => $text->id]);
+
+        $this->get('/admin/privacy')->assertOk()
+            ->assertSee('data-confirm="' . __('privacy::privacy.version_confirm', ['count' => 2]) . '"', false);
+        $this->get('/admin/privacy/policy')->assertOk()->assertDontSee('data-confirm="Это текст', false);
     }
 
     public function testVersionWithoutConsentsIsEditedInPlace(): void

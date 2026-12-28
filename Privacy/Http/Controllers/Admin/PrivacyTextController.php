@@ -17,7 +17,7 @@ class PrivacyTextController extends AdminController
      */
     public function index(): View
     {
-        $current = PrivacyText::current();
+        $current = PrivacyText::current()->loadCount('consents');
 
         $versions = PrivacyText::query()
             ->where('type', PrivacyText::TYPE_CONSENT)
@@ -52,7 +52,7 @@ class PrivacyTextController extends AdminController
         $version->save();
 
         return redirect()->route('privacy.admin.index')
-            ->with('success', __('privacy::privacy.version_saved', ['id' => $version->id]));
+            ->with('success', __('privacy::privacy.version_saved', ['id' => $version->number()]));
     }
 
     /**
