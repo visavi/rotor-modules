@@ -3,7 +3,7 @@
 return [
     'name'        => 'Репутация',
     'description' => 'Репутация пользователей с голосованием и историей',
-    'version'     => '1.1.4',
+    'version'     => '1.1.5',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',

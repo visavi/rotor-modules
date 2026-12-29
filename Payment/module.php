@@ -34,7 +34,7 @@ return [
 
 <p>Ссылки будут созданы автоматически с помощью хуков</p>
 INFO,
-    'version'  => '1.1.2',
+    'version'  => '1.2.0',
     'requires' => '14.11.0',
     'author'   => 'Vantuz',
     'email'    => 'admin@visavi.net',

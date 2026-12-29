@@ -3,7 +3,7 @@
 return [
     'name'        => 'Новогодний сюрприз',
     'description' => 'Итоги года пользователя и новогодний подарок: случайные монеты, баллы и репутация',
-    'version'     => '1.2.0',
+    'version'     => '1.2.1',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',

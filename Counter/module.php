@@ -3,7 +3,7 @@
 return [
     'name'        => 'Счетчик посещений',
     'description' => 'Счётчик хостов и хитов с графиками посещаемости и блоком в футере',
-    'version'     => '1.0.8',
+    'version'     => '1.0.9',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',
