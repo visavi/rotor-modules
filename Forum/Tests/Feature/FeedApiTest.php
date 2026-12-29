@@ -57,6 +57,18 @@ class FeedApiTest extends ModuleTestCase
         $this->assertStringContainsString('Последнее сообщение темы', $response->json('data.0.text'));
     }
 
+    public function testCachedFeedShowsFreshRating(): void
+    {
+        $this->overrideSetting('feed_cache_time', 300);
+        [, $post] = $this->createTopicInFeed();
+        $this->get('/api/feed')->assertJsonPath('data.0.rating', 0);
+
+        // Голос меняет рейтинг мимо событий модели, кеш ленты остаётся
+        Post::query()->whereKey($post->id)->toBase()->update(['rating' => 3]);
+
+        $this->get('/api/feed')->assertJsonPath('data.0.rating', 3);
+    }
+
     public function testFeedReturnsLastPostTime(): void
     {
         [$topic, $post] = $this->createTopicInFeed();
