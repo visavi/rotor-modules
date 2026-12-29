@@ -74,6 +74,8 @@
                 {{ __('main.added') }}: {{ $photo->user->getProfile() }} <small class="section-date text-muted fst-italic">{{ dateFixed($photo->created_at) }}</small><br>
                 {{ __('main.comments') }}: <span class="badge bg-adaptive">{{ $photo->count_comments }}</span>
 
+            @hook('postEnd', $photo)
+
             @hook('share', ['url' => $photo->getViewUrl(), 'title' => $photo->title])
         </div>
     </div>

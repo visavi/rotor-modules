@@ -52,6 +52,8 @@
                 {{ __('main.rating') }}:
                 @include('app/_rating', ['model' => $offer, 'vote' => $offer->vote])
             </div>
+
+            @hook('postEnd', $offer)
         </div>
     </div>
 

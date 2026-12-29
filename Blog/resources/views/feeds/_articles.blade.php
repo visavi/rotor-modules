@@ -42,5 +42,7 @@
         <small class="section-date text-muted fst-italic">{{ dateFixed($post->created_at) }}</small>
     </div>
 
+    @hook('postEnd', $post)
+
     <i class="fa-regular fa-comment"></i> <a href="{{ route('articles.view', ['slug' => $post->slug]) }}#comments">{{ __('main.comments') }}</a> <span class="badge bg-adaptive">{{ $post->count_comments }}</span>
 </div>

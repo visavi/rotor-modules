@@ -248,6 +248,26 @@ Hook::add('adminUserDeleteFields', static fn () => '<div class="form-check">
 </div>');
 ```
 
+### onPostsRender — записи перед выводом
+
+Вызывается перед выводом ленты и блоков главной. Записи там приходят из кеша, событие модели
+`retrieved` на них не срабатывает, а модулю с блоком в хуке `postEnd` нужны номера всех записей,
+чтобы загрузить свои данные одним запросом. `$posts` — тип записи => номера:
+
+```php
+Registry::onPostsRender(function (array $posts): void {
+    foreach ($posts as $type => $ids) {
+        app(MyService::class)->collect($type, $ids);
+    }
+});
+```
+
+Модуль, который сам выводит записи из своего кеша, сообщает о них остальным:
+
+```php
+Registry::announcePosts(['posts' => $posts->pluck('id')->all()]);
+```
+
 ### onSendMessage — пришло личное сообщение
 
 Вызывается после создания диалогов и увеличения счётчика непрочитанных. `$user` — получатель,

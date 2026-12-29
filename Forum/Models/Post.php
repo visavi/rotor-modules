@@ -138,6 +138,14 @@ class Post extends Model
     }
 
     /**
+     * Адрес сообщения в теме
+     */
+    public function getViewUrl(bool $absolute = true): string
+    {
+        return route('topics.topic', ['id' => $this->topic_id, 'pid' => $this->id], $absolute);
+    }
+
+    /**
      * Get text for share (RSS, API)
      */
     public function getShareText(): string

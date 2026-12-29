@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- В списке хуков — `postEnd`, в колбэках — `onPostsRender` и `announcePosts`
+
 ## 1.0.22
 - В списке хуков — settingUserStatus и settingUserColor
 - Страницы правильно отображаются на языках с письмом справа налево

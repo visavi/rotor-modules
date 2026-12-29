@@ -74,5 +74,7 @@
         <small class="section-date text-muted fst-italic">{{ dateFixed($post->lastPost->created_at) }}</small>
     </div>
 
+    @hook('postEnd', $post->lastPost)
+
     <i class="fa-regular fa-comment"></i> <a href="{{ route('topics.topic', ['id' => $post->id]) }}">{{ __('main.messages') }}</a> <span class="badge bg-adaptive">{{ $post->count_posts }}</span>
 </div>

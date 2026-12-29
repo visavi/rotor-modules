@@ -83,6 +83,8 @@
                 @include('app/_rating', ['model' => $news, 'vote' => $news->vote])
             </div>
 
+            @hook('postEnd', $news)
+
             @hook('share', ['url' => $news->getViewUrl(), 'title' => $news->title])
         </div>
     </div>

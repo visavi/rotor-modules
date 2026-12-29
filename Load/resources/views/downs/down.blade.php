@@ -120,6 +120,8 @@
         {{ __('main.downloads') }}: <b>{{ $down->loads }}</b><br>
         {{ __('main.author') }}: {{ $down->user->getProfile() }} <small class="section-date text-muted fst-italic">{{ dateFixed($down->created_at) }}</small>
 
+        @hook('postEnd', $down)
+
         @hook('share', ['url' => $down->getViewUrl(), 'title' => $down->title])
     </div>
     </div>

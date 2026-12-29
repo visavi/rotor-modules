@@ -78,6 +78,8 @@
                     <span class="avatar-micro">{{ $data->user->getAvatarImage() }}</span> {{ $data->user->getProfile() }}
                 </div>
 
+                @hook('postEnd', $data)
+
                 <i class="fa-regular fa-comment"></i> <a href="{{ route('news.view', ['id' => $data->id]) }}#comments">{{ __('main.comments') }}</a> <span class="badge bg-adaptive">{{ $data->count_comments }}</span>
             </div>
         @endforeach

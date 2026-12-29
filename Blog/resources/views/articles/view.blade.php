@@ -95,6 +95,8 @@
         <i class="fa fa-eye"></i> {{ __('main.views') }}: {{ $article->visits }}<br>
         <i class="fa fa-comment"></i> {{ __('main.comments') }}: <span class="badge bg-adaptive">{{ $article->count_comments }}</span>
 
+        @hook('postEnd', $article)
+
         @hook('share', ['url' => $article->getViewUrl(), 'title' => $article->title])
     </div>
 
