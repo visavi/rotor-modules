@@ -70,7 +70,7 @@ Hook::add('footer', static fn () => auth()->check() && app(ReactionService::clas
     : null);
 
 // Ссылка в навигации настроек админки
-Hook::add('adminSettingsNav', static fn () => '<a class="nav-link" href="' . route('reaction.settings') . '">' . __('reaction::reaction.title') . '</a>');
+Hook::add('adminSettingsNav', static fn () => '<a class="nav-link" href="' . route('reaction.settings') . '">' . __('reaction::reaction.settings') . '</a>');
 
 // Плитка в админке: набор и цены меняет только босс
 Hook::add('adminBlockBoss', static fn () => '<div class="col">

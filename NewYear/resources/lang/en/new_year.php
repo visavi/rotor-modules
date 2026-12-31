@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'title'                 => 'New Year mood',
     'settings'              => 'New Year decoration settings',
     'from'                  => 'Show from',
     'to'                    => 'Show until',

@@ -8,6 +8,7 @@
             <li class="breadcrumb-item"><a href="/"><i class="fas fa-home"></i></a></li>
             <li class="breadcrumb-item"><a href="{{ route('admin.index') }}">{{ __('index.panel') }}</a></li>
             <li class="breadcrumb-item"><a href="{{ route('admin.modules.index') }}">{{ __('index.modules') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('admin.modules.module', ['module' => 'reaction']) }}">{{ __('admin.modules.module') }} {{ __('reaction::reaction.title') }}</a></li>
             <li class="breadcrumb-item active">{{ __('reaction::reaction.settings') }}</li>
         </ol>
     </nav>

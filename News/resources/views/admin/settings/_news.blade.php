@@ -7,6 +7,8 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/"><i class="fas fa-home"></i></a></li>
             <li class="breadcrumb-item"><a href="{{ route('admin.index') }}">{{ __('index.panel') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('admin.modules.index') }}">{{ __('index.modules') }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('admin.modules.module', ['module' => 'news']) }}">{{ __('admin.modules.module') }} {{ __('news::news.news') }}</a></li>
             <li class="breadcrumb-item active">{{ __('news::news.settings') }}</li>
         </ol>
     </nav>
