@@ -8,6 +8,7 @@ use App\Http\Requests\CommentRequest;
 use App\Models\File;
 use App\Services\FileService;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 use Modules\Load\Models\Down;
 
@@ -34,11 +35,13 @@ class DownStoreRequest extends DownRequest
 
     /**
      * Файлы, загруженные заранее и ждущие создания записи
+     *
+     * @return Collection<int, File>
      */
-    protected function attachedFiles(): int
+    protected function attachedFiles(): Collection
     {
         return File::query()
             ->pending(Down::$morphName, auth()->id())
-            ->count();
+            ->get();
     }
 }

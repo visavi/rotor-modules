@@ -34,6 +34,7 @@ class DownService
             'user_id'     => $user->id,
             'active'      => isAdmin(User::ADMIN),
             'links'       => $request->links(),
+            ...$request->price(),
         ]);
 
         // Файлы можно приложить к запросу или загрузить заранее — с relate_id = 0

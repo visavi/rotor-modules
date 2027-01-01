@@ -19,8 +19,9 @@ class DownResource extends JsonResource
 
     public function toArray(Request $request): array
     {
-        // Гостю скачивание можно запретить настройкой
-        $allowDownload = auth()->check() || setting('down_guest_download');
+        // Гостю скачивание можно запретить настройкой, платное закрыто до покупки
+        $locked = $this->isLocked();
+        $allowDownload = ! $locked && (auth()->check() || setting('down_guest_download'));
 
         return [
             'id'          => $this->id,
@@ -44,6 +45,9 @@ class DownResource extends JsonResource
             'comments_count' => $this->count_comments,
             'user'           => AuthorResource::make($this->user),
             'media'          => FileResource::collection($this->resolveMedia($this->resource)),
+            // Цена в деньгах сайта, is_locked — файлы закрыты до покупки
+            'price'     => $this->isPaid() ? $this->price : 0,
+            'is_locked' => $locked,
             // Дистрибутив отдаётся ссылкой на роут скачивания: прямой путь обошёл бы
             // счётчик загрузок и запрет скачивания гостям
             'can_download' => (bool) $allowDownload,
@@ -70,7 +74,7 @@ class DownResource extends JsonResource
                     ? route('downs.download', ['id' => $this->id, 'fid' => $file->id])
                     : null,
                 // Содержимое архива можно посмотреть до скачивания, но только авторизованным
-                'archive_url' => $file->extension === 'zip' && auth()->check()
+                'archive_url' => $file->extension === 'zip' && auth()->check() && ! $this->isLocked()
                     ? route('downs.zip', ['id' => $this->id, 'fid' => $file->id])
                     : null,
             ])

@@ -14,10 +14,12 @@ use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Modules\Load\Http\Requests\DownPriceRequest;
 use Modules\Load\Http\Requests\DownStoreRequest;
 use Modules\Load\Http\Requests\OwnDownRequest;
 use Modules\Load\Models\Down;
 use Modules\Load\Models\Load;
+use Modules\Load\Services\DownPurchaseService;
 use Modules\Load\Services\DownService;
 use Modules\Load\Services\ZipMap;
 use Modules\Load\Services\ZipTree;
@@ -41,7 +43,7 @@ class DownController extends Controller
     /**
      * Просмотр загрузки
      */
-    public function view(Request $request, int $id): View
+    public function view(Request $request, int $id, DownPurchaseService $purchases): View
     {
         $down = Down::query()
             ->where('id', $id)
@@ -55,9 +57,41 @@ class DownController extends Controller
 
         $allowDownload = auth()->check() || setting('down_guest_download');
 
+        $locked = $down->isLocked();
+
+        // Продажи видят автор и администрация
+        $showSales = $down->isPaid() && (auth()->id() === $down->user_id || isAdmin(User::ADMIN));
+        $sales = $showSales ? $purchases->sales($down) : null;
+
         ['comments' => $comments, 'files' => $files] = $this->getCommentsData($down);
 
-        return view('load::downs/down', compact('down', 'allowDownload', 'comments', 'files'));
+        return view('load::downs/down', compact('down', 'allowDownload', 'locked', 'sales', 'comments', 'files'));
+    }
+
+    /**
+     * Покупка платной загрузки
+     */
+    public function buy(Request $request, int $id, DownPurchaseService $purchases, #[CurrentUser] User $user): RedirectResponse
+    {
+        $down = Down::query()->findOrFail($id);
+        $this->authorize('view', $down);
+
+        $purchases->buy($user, $down, $request->integer('price'));
+
+        return redirect()->route('downs.view', ['id' => $down->id])
+            ->with('success', __('load::loads.purchase_success'));
+    }
+
+    /**
+     * Цена своей загрузки
+     */
+    public function price(DownPriceRequest $request): RedirectResponse
+    {
+        $down = $request->down();
+        $down->update(['price' => $request->integer('price')]);
+
+        return redirect()->route('downs.view', ['id' => $down->id])
+            ->with('success', __('load::loads.price_saved'));
     }
 
     /**
@@ -129,6 +163,7 @@ class DownController extends Controller
             'title'       => $request->string('title')->value(),
             'text'        => $request->string('text')->value(),
             'links'       => $request->links(),
+            ...$request->price(),
         ]);
 
         return redirect()->route('downs.view', ['id' => $down->id])
@@ -148,11 +183,16 @@ class DownController extends Controller
         }
 
         // Гостя — на вход; адрес скачивания запоминается для возврата, если вход открыт не со страницы сайта
-        if (! (auth()->check() || setting('down_guest_download'))) {
+        if (! auth()->check() && (! setting('down_guest_download') || $down->isPaid())) {
             return redirect()->guest(route('login'));
         }
 
         $this->authorize('view', $down);
+
+        if ($down->isLocked()) {
+            return redirect()->route('downs.view', ['id' => $down->id])
+                ->withErrors(__('load::loads.purchase_required'));
+        }
 
         if (! file_exists(public_path($file->path))) {
             return redirect()->route('downs.view', ['id' => $down->id])
@@ -172,11 +212,16 @@ class DownController extends Controller
         $down = Down::query()->findOrFail($id);
 
         // Гостя — на вход; адрес скачивания запоминается для возврата, если вход открыт не со страницы сайта
-        if (! (auth()->check() || setting('down_guest_download'))) {
+        if (! auth()->check() && (! setting('down_guest_download') || $down->isPaid())) {
             return redirect()->guest(route('login'));
         }
 
         $this->authorize('view', $down);
+
+        if ($down->isLocked()) {
+            return redirect()->route('downs.view', ['id' => $down->id])
+                ->withErrors(__('load::loads.purchase_required'));
+        }
 
         if (! isset($down->links[$linkId])) {
             return redirect()->route('downs.view', ['id' => $down->id])
@@ -272,13 +317,15 @@ class DownController extends Controller
         if ($isImage) {
             // Содержимое архива неизменно: повторный запрос картинки браузер
             // и кеширующий прокси закрывают сами, не доходя до php
-            return response($content)
+            $response = response($content)
                 ->header('Content-Type', $mime)
                 ->header('Content-Length', (string) strlen($content))
                 ->header('Content-Disposition', 'inline; filename="' . $document['name'] . '"')
-                ->setPublic()
                 ->setMaxAge(self::ZIP_CACHE_MAX_AGE)
                 ->setEtag(md5($file->id . ':' . $zid . ':' . $document['crc']));
+
+            // Купленное общий кеш не хранит: прокси раздал бы его всем
+            return $down->isPaid() ? $response->setPrivate() : $response->setPublic();
         }
 
         if (! mb_check_encoding($content, 'utf-8')) {
@@ -307,7 +354,7 @@ class DownController extends Controller
     {
         $down = Down::query()->findOrFail($id);
 
-        $this->authorize('view', $down);
+        $this->authorize('download', $down);
 
         $file = $down->files->firstWhere('id', $fid);
         if (! $file) {

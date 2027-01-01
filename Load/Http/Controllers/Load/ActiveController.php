@@ -30,7 +30,7 @@ class ActiveController extends Controller
             ->where('user_id', $user->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->with('category', 'user', 'poll')
+            ->with('category', 'user', 'poll', 'files')
             ->paginate(setting('downlist'))
             ->appends([
                 'user'   => $user->login,

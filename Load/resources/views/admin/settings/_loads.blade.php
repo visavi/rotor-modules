@@ -45,6 +45,25 @@
         <label for="down_allow_links" class="form-check-label">{{ __('load::loads.down_allow_links') }}</label>
     </div>
 
+    <div class="form-check form-switch mb-3">
+        <input type="hidden" value="0" name="sets[down_paid]">
+        <input type="checkbox" role="switch" class="form-check-input" value="1" name="sets[down_paid]" id="down_paid"{{ old('sets.down_paid', $settings['down_paid']) ? ' checked' : '' }}>
+        <label for="down_paid" class="form-check-label">{{ __('load::loads.down_paid') }}</label>
+        <div class="form-text">{{ __('load::loads.down_paid_hint') }}</div>
+    </div>
+
+    <div class="mb-3{{ hasError('sets.down_paid_fee') }}">
+        <label for="down_paid_fee" class="form-label">{{ __('load::loads.down_paid_fee') }}:</label>
+        <input type="number" class="form-control" id="down_paid_fee" name="sets[down_paid_fee]" min="0" max="100" value="{{ old('sets.down_paid_fee', $settings['down_paid_fee']) }}" required>
+        <div class="invalid-feedback">{{ textError('sets.down_paid_fee') }}</div>
+    </div>
+
+    <div class="mb-3{{ hasError('sets.down_price_max') }}">
+        <label for="down_price_max" class="form-label">{{ __('load::loads.down_price_max') }}:</label>
+        <input type="number" class="form-control" id="down_price_max" name="sets[down_price_max]" min="1" max="1000000000" value="{{ old('sets.down_price_max', $settings['down_price_max']) }}" required>
+        <div class="invalid-feedback">{{ textError('sets.down_price_max') }}</div>
+    </div>
+
     <div class="mb-3{{ hasError('sets.down_point') }}">
         <label for="down_point" class="form-label">{{ __('load::loads.down_point') }}:</label>
         <input type="number" class="form-control" id="down_point" name="sets[down_point]" maxlength="2" value="{{ old('sets.down_point', $settings['down_point']) }}" required>

@@ -58,6 +58,8 @@ Route::middleware('web')->group(function () {
                 Route::post('/create', [DownController::class, 'store']);
                 Route::get('/{id}/edit', [DownController::class, 'edit'])->name('edit');
                 Route::post('/{id}/edit', [DownController::class, 'update']);
+                Route::post('/{id}/buy', [DownController::class, 'buy'])->name('buy');
+                Route::post('/{id}/price', [DownController::class, 'price'])->name('price');
             });
         });
 });
@@ -94,6 +96,7 @@ Route::middleware(['web', 'check.admin', 'admin.logger'])
                 Route::get('/{id}/edit', 'editDown')->name('edit');
                 Route::post('/{id}/edit', 'updateDown');
                 Route::get('/new', 'new')->name('new');
+                Route::get('/purchases', 'purchases')->middleware('check.admin:moder')->name('purchases');
                 Route::post('/{id}/publish', 'publish')->middleware('check.admin:admin')->name('publish');
                 Route::delete('/delete/{id}', 'deleteDown')->middleware('check.admin:boss')->name('delete');
             });
@@ -119,4 +122,5 @@ Route::middleware(['api', 'check.token'])
     ->group(function () {
         Route::post('/downs', [DownApiController::class, 'store']);
         Route::patch('/downs/{id}', [DownApiController::class, 'update']);
+        Route::post('/downs/{id}/buy', [DownApiController::class, 'buy']);
     });

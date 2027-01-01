@@ -7,7 +7,9 @@ namespace Modules\Load\Http\Requests;
 use App\Models\File;
 use App\Rules\TextLengthRule;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use LogicException;
@@ -51,6 +53,7 @@ class DownRequest extends FormRequest
             'text'    => ['required', 'string', new TextLengthRule((int) setting('down_text_min'), (int) setting('down_text_max'))],
             'links'   => ['nullable', 'array'],
             'links.*' => ['string', 'min:' . setting('down_link_min'), 'max:' . setting('down_link_max'), 'url'],
+            ...(setting('down_paid') ? ['price' => DownPriceRequest::priceRules()] : []),
         ];
     }
 
@@ -79,12 +82,26 @@ class DownRequest extends FormRequest
                 // Загрузка — это файлы или ссылки: хотя бы одно, но не больше лимита
                 // Один файл без [] уже получил ошибку правила array, считать его нечего
                 $files = $this->file('files');
-                $total = $this->attachedFiles() + count($this->input('links', [])) + (is_array($files) ? count($files) : 0);
+                $uploaded = is_array($files) ? $files : [];
+                $attached = $this->attachedFiles();
+                $links = count($this->input('links', []));
+                $total = $attached->count() + $links + count($uploaded);
 
                 if (! $total) {
                     $validator->errors()->add('files', __('validator.file_upload_one'));
                 } elseif ($total > setting('maxfiles')) {
                     $validator->errors()->add('files', __('validator.files_max', ['max' => setting('maxfiles')]));
+                }
+
+                // Картинки и вставленное в описание видны всем: цена такой загрузки ничего не продавала бы
+                $text = $this->string('text')->value();
+                $extensions = [
+                    ...$attached->reject(static fn (File $file) => str_contains($text, $file->path))->pluck('extension')->all(),
+                    ...array_map(static fn (UploadedFile $file) => strtolower($file->getClientOriginalExtension()), $uploaded),
+                ];
+
+                if (($this->price()['price'] ?? 0) > 0 && ! $links && ! array_diff($extensions, File::IMAGE_EXTENSIONS)) {
+                    $validator->errors()->add('price', __('load::loads.price_only_images'));
                 }
             },
         ];
@@ -104,6 +121,17 @@ class DownRequest extends FormRequest
     }
 
     /**
+     * Цена для сохранения: пусто, если платные загрузки выключены
+     * или поле не пришло — тогда прежняя цена остаётся
+     *
+     * @return array{price?: int}
+     */
+    public function price(): array
+    {
+        return setting('down_paid') && $this->has('price') ? ['price' => $this->integer('price')] : [];
+    }
+
+    /**
      * Раздел, в котором загрузка лежит сейчас
      */
     protected function currentCategoryId(): ?int
@@ -113,19 +141,21 @@ class DownRequest extends FormRequest
 
     /**
      * Файлы, уже привязанные к загрузке
+     *
+     * @return Collection<int, File>
      */
-    protected function attachedFiles(): int
+    protected function attachedFiles(): Collection
     {
         $down = Down::query()->find((int) $this->route('id'));
 
         if (! $down) {
-            return 0;
+            return new Collection();
         }
 
         return File::query()
             ->where('relate_type', Down::$morphName)
             ->where('relate_id', $down->id)
-            ->count();
+            ->get();
     }
 
     protected function prepareForValidation(): void

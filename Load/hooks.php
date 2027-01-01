@@ -6,6 +6,10 @@ use App\Support\Hook;
 use App\Support\Registry;
 use Illuminate\Support\Facades\Cache;
 use Modules\Load\Models\Down;
+use Modules\Load\Services\DownPurchaseService;
+
+// Один экземпляр на запрос: купленное пользователем читается один раз на всю страницу
+app()->scoped(DownPurchaseService::class);
 
 // Виджет новых файлов на главной админки
 Registry::widget('downs', static fn (int $days): array => [

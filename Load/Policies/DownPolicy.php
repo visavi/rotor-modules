@@ -24,6 +24,32 @@ class DownPolicy
     }
 
     /**
+     * Файлы платной загрузки — после покупки, автору и администрации сразу
+     */
+    public function download(?User $user, Down $down): Response
+    {
+        $view = $this->view($user, $down);
+
+        return match (true) {
+            $view->denied()        => $view,
+            $down->isLocked($user) => Response::deny(__('load::loads.purchase_required')),
+            default                => Response::allow(),
+        };
+    }
+
+    /**
+     * Цену автор меняет и у проверенной загрузки, пока платные загрузки включены
+     */
+    public function price(User $user, Down $down): Response
+    {
+        return match (true) {
+            $down->user_id !== $user->id => Response::deny(__('ajax.record_not_author')),
+            ! setting('down_paid')       => Response::deny(__('load::loads.paid_disabled')),
+            default                      => Response::allow(),
+        };
+    }
+
+    /**
      * Приём загрузок может быть закрыт настройкой — кроме администрации
      */
     public function create(User $user): Response

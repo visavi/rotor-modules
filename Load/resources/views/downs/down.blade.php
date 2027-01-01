@@ -52,19 +52,27 @@
             {{ $down->getText() }}
         </div>
 
-        @if ($down->links || $down->files->isNotEmpty())
-            @foreach ($down->getFiles() as $file)
+        @if ($locked)
+            @include('load::downs/_locked_files')
+
+            @if (auth()->check())
+                <form action="{{ route('downs.buy', ['id' => $down->id]) }}" method="post" data-confirm="{{ __('load::loads.purchase_confirm', ['price' => plural($down->price, setting('moneyname'))]) }}">
+                    @csrf
+                    <input type="hidden" name="price" value="{{ $down->price }}">
+                    <button class="btn btn-success"><i class="fa fa-coins"></i> {{ __('load::loads.purchase_buy', ['price' => plural($down->price, setting('moneyname'))]) }}</button>
+                </form>
+            @else
+                @include('load::downs/_price')
+                {{ showError(__('load::loads.purchase_login', ['url' => route('login')])) }}
+            @endif
+        @elseif ($down->links || $down->files->isNotEmpty())
+            {{-- Видео играет в слайдере, но купленное нужно ещё и скачать --}}
+            @foreach ($down->isPaid() ? $down->getPaidFiles() : $down->getFiles() as $file)
                 <div class="media-file mb-3">
                     @if ($file->path && file_exists(public_path($file->path)))
                         @if ($file->extension === 'mp3')
                             <div>
                                 <audio src="{{ $file->path }}" style="max-width:100%;" preload="metadata" controls controlsList="{{ $allowDownload ? null : 'nodownload' }}"></audio>
-                            </div>
-                        @endif
-
-                        @if ($file->extension === 'mp4')
-                            <div>
-                                <video src="{{ $file->path }}" class="img-fluid rounded" preload="metadata" controls playsinline controlsList="{{ $allowDownload ? null : 'nodownload' }}"></video>
                             </div>
                         @endif
 
@@ -119,6 +127,18 @@
 
         {{ __('main.downloads') }}: <b>{{ $down->loads }}</b><br>
         {{ __('main.author') }}: {{ $down->user->getProfile() }} <small class="section-date text-muted fst-italic">{{ dateFixed($down->created_at) }}</small>
+
+        @if ($sales)
+            <br>{{ __('load::loads.sales') }}: <b>{{ $sales['count'] }}</b>, {{ __('load::loads.sales_income') }}: <b>{{ plural($sales['income'], setting('moneyname')) }}</b>
+        @endif
+
+        {{-- Проверенную загрузку автор не правит, но цену поставить может. Одни картинки не продаются,
+             но оставшуюся у них цену надо дать убрать --}}
+        @if ($down->active && ($down->price || $down->hasPaidContent()))
+            @can('price', $down)
+                @include('load::downs/_author_price')
+            @endcan
+        @endif
 
         @hook('postEnd', $down)
 

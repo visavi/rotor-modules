@@ -19,6 +19,8 @@ return new class extends Migration {
                 $table->integer('loads')->default(0);
                 $table->boolean('active')->default(false);
                 $table->json('links')->nullable();
+                // Цена скачивания в деньгах сайта, 0 — бесплатно
+                $table->unsignedInteger('price')->default(0);
                 $table->dateTime('updated_at')->nullable();
                 $table->dateTime('created_at');
 

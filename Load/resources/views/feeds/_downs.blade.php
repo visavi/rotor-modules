@@ -19,6 +19,7 @@
         <div class="flex-grow-1">
             <div class="section-title">
                 <h3><a class="post-title" href="{{ route('downs.view', ['id' => $post->id]) }}">{{ $post->title }}</a></h3>
+                @include('load::downs/_price', ['down' => $post])
             </div>
         </div>
 
@@ -36,7 +37,11 @@
             {{ $post->getText() }}
         </div>
 
-        @if ($post->links || $post->files->isNotEmpty())
+        @if ($post->isLocked())
+            @include('load::downs/_locked_files', ['down' => $post])
+
+            <a class="btn btn-sm btn-success" href="{{ route('downs.view', ['id' => $post->id]) }}"><i class="fa fa-coins"></i> {{ __('load::loads.purchase_buy', ['price' => plural($post->price, setting('moneyname'))]) }}</a>
+        @elseif ($post->links || $post->files->isNotEmpty())
             @foreach ($post->getFiles() as $file)
                 <div class="media-file">
                     @if ($file->path && file_exists(public_path($file->path)))

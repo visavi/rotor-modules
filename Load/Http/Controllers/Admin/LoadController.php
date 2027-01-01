@@ -6,6 +6,7 @@ namespace Modules\Load\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Models\File;
+use App\Models\User;
 use App\Support\CategoryTree;
 use App\Support\Restatement;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,7 @@ use Illuminate\View\View;
 use Modules\Load\Http\Requests\DownRequest;
 use Modules\Load\Http\Requests\LoadCategoryRequest;
 use Modules\Load\Models\Down;
+use Modules\Load\Models\DownPurchase;
 use Modules\Load\Models\Load;
 
 class LoadController extends AdminController
@@ -38,7 +40,10 @@ class LoadController extends AdminController
             ->active(false)
             ->count();
 
-        return view('load::admin/downs/index', compact('categories', 'new'));
+        // Назначенные цены действуют и после выключения продажи: история остаётся под рукой
+        $showPurchases = isAdmin(User::MODER) && (setting('down_paid') || DownPurchase::query()->exists());
+
+        return view('load::admin/downs/index', compact('categories', 'new', 'showPurchases'));
     }
 
     /**
@@ -156,7 +161,7 @@ class LoadController extends AdminController
             ->where('category_id', $category->id)
             ->orderBy(...$orderBy)
             ->orderBy('downs.id', $orderBy[1])
-            ->with('user')
+            ->with('user', 'files')
             ->paginate(setting('downlist'))
             ->appends(compact('sort', 'order'));
 
@@ -195,6 +200,7 @@ class LoadController extends AdminController
             'title'       => $request->string('title')->value(),
             'text'        => $request->string('text')->value(),
             'links'       => $request->links(),
+            ...$request->price(),
         ]);
 
         // Счётчик ведёт только опубликованные загрузки
@@ -245,6 +251,20 @@ class LoadController extends AdminController
             ->paginate(setting('downlist'));
 
         return view('load::admin/downs/new', compact('downs'));
+    }
+
+    /**
+     * История покупок
+     */
+    public function purchases(): View
+    {
+        $purchases = DownPurchase::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->with('down', 'user', 'author')
+            ->paginate(setting('downlist'));
+
+        return view('load::admin/downs/purchases', compact('purchases'));
     }
 
     /**

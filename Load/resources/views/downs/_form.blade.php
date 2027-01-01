@@ -27,6 +27,15 @@
         <span class="js-textarea-counter"></span>
     </div>
 
+    @if (setting('down_paid'))
+        <div class="mb-3{{ hasError('price') }}">
+            <label for="price" class="form-label">{{ __('load::loads.price') }}:</label>
+            <input type="number" class="form-control" id="price" name="price" min="0" max="{{ setting('down_price_max') }}" value="{{ old('price', $down->price) }}">
+            <div class="invalid-feedback">{{ textError('price') }}</div>
+            <div class="form-text">{{ __('load::loads.price_hint', ['max' => setting('down_price_max'), 'fee' => setting('down_paid_fee')]) }}</div>
+        </div>
+    @endif
+
     @if (setting('down_allow_links'))
         <a class="mb-3 ms-3 float-end js-links-add" href="#">{{ __('load::loads.add_link') }}</a>
     @endif

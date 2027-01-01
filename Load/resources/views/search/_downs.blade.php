@@ -13,6 +13,7 @@
         <div class="flex-grow-1">
             <div class="section-title">
                 <h3><a class="post-title" href="{{ route('downs.view', ['id' => $post->id]) }}">{{ $post->title }}</a></h3>
+                @include('load::downs/_price', ['down' => $post])
             </div>
         </div>
     </div>

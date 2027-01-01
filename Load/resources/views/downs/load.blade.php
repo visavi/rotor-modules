@@ -82,6 +82,7 @@
                         <div class="section-title">
                             <i class="fa fa-file"></i>
                             <a href="{{ route('downs.view', ['id' => $data->id]) }}">{{ $data->title }}</a>
+                            @include('load::downs/_price', ['down' => $data])
                             @if ($data->isNew())
                                 <span class="badge text-bg-success">NEW</span>
                             @endif

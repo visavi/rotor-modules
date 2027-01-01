@@ -64,7 +64,7 @@ class LoadController extends Controller
             ->where('category_id', $category->id)
             ->orderBy(...$orderBy)
             ->orderBy('downs.id', $orderBy[1])
-            ->with('user', 'poll')
+            ->with('user', 'poll', 'files')
             ->paginate(setting('downlist'))
             ->appends(compact('sort', 'order'));
 

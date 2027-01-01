@@ -121,6 +121,11 @@
                                             "type": "string",
                                             "format": "uri"
                                         }
+                                    },
+                                    "price": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "Цена скачивания в деньгах сайта, 0 — бесплатно. Принимается, только если платные загрузки включены в настройках"
                                     }
                                 }
                             }
@@ -320,6 +325,11 @@
                                             "type": "string",
                                             "format": "uri"
                                         }
+                                    },
+                                    "price": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "Цена скачивания в деньгах сайта, 0 — бесплатно. Принимается, только если платные загрузки включены в настройках"
                                     }
                                 }
                             }
@@ -362,6 +372,80 @@
                     },
                     "429": {
                         "description": "Превышен общий лимит запросов"
+                    }
+                }
+            }
+        },
+        "/downs/{id}/buy": {
+            "post": {
+                "tags": [
+                    "Загрузки"
+                ],
+                "summary": "Покупка платной загрузки",
+                "description": "Требует токен. Деньги списываются один раз, дальше файлы скачиваются без ограничений",
+                "operationId": "buyDown",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "price"
+                                ],
+                                "properties": {
+                                    "price": {
+                                        "type": "integer",
+                                        "description": "Цена, которую видел покупатель: если автор её изменил, деньги не спишутся"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Загрузка куплена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "down": {
+                                            "$ref": "#/components/schemas/Down"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Токен не передан"
+                    },
+                    "401": {
+                        "description": "Неверный токен"
+                    },
+                    "403": {
+                        "description": "Загрузка не проверена"
+                    },
+                    "404": {
+                        "description": "Загрузка не найдена"
+                    },
+                    "422": {
+                        "description": "Не хватает денег, цена изменилась или платить не нужно"
                     }
                 }
             }
@@ -455,9 +539,17 @@
                             "$ref": "#/components/schemas/File"
                         }
                     },
+                    "price": {
+                        "type": "integer",
+                        "description": "Цена скачивания в деньгах сайта, 0 — бесплатно"
+                    },
+                    "is_locked": {
+                        "type": "boolean",
+                        "description": "Платная загрузка ещё не куплена: ссылок на файлы и видео в ответе нет"
+                    },
                     "can_download": {
                         "type": "boolean",
-                        "description": "Скачивание разрешено текущему запросу; false — гостям запрещено настройкой"
+                        "description": "Скачивание разрешено текущему запросу; false — гостям запрещено настройкой или загрузка не куплена"
                     },
                     "files": {
                         "type": "array",

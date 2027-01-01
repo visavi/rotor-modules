@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
+use Modules\Load\Services\DownPurchaseService;
 
 /**
  * Class Down
@@ -44,6 +45,7 @@ use Illuminate\Support\HtmlString;
  * @property int                  $loads
  * @property bool                 $active
  * @property array                $links
+ * @property int                  $price
  * @property CarbonImmutable      $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read User                       $user
@@ -81,6 +83,7 @@ class Down extends Model
      */
     protected $attributes = [
         'active' => false,
+        'price'  => 0,
     ];
 
     /**
@@ -107,6 +110,7 @@ class Down extends Model
             'title'   => TextCast::class,
             'active'  => 'bool',
             'links'   => 'array',
+            'price'   => 'int',
             'user_id' => 'int',
             'text'    => HtmlCast::class,
         ];
@@ -209,6 +213,65 @@ class Down extends Model
     public function getShareText(): string
     {
         return absolutizeUrls((string) renderHtml($this->text));
+    }
+
+    /**
+     * Платная ли загрузка: назначена цена и есть что продавать
+     *
+     * Файл могли удалить уже после сохранения — тогда цена нигде не действует,
+     * а с новым файлом возвращается
+     */
+    public function isPaid(): bool
+    {
+        return $this->price > 0 && $this->hasPaidContent();
+    }
+
+    /**
+     * Закрыты ли файлы до покупки: автору и администрации платить не нужно
+     */
+    public function isLocked(?User $user = null): bool
+    {
+        if (! $this->isPaid()) {
+            return false;
+        }
+
+        $user ??= auth()->user();
+
+        return ! $user
+            || ($this->user_id !== $user->id
+                && ! $user->isAdmin(User::ADMIN)
+                && ! app(DownPurchaseService::class)->has($user, $this));
+    }
+
+    /**
+     * Файлы, которые получает покупатель: картинки и вставленное в описание видят все
+     *
+     * @return Collection<int, File>
+     */
+    public function getPaidFiles(): Collection
+    {
+        return $this->files->reject(fn (File $file) => $file->isImage() || str_contains($this->text ?? '', $file->path));
+    }
+
+    /**
+     * Есть ли что продавать: то, что и так видят все, покупать незачем
+     */
+    public function hasPaidContent(): bool
+    {
+        return $this->links || $this->getPaidFiles()->isNotEmpty();
+    }
+
+    /**
+     * Медиафайлы записи: видео платной загрузки до покупки не отдаётся —
+     * слайдер, лента, RSS и API берут список отсюда
+     *
+     * @return Collection<int, File>
+     */
+    public function getMedia(): Collection
+    {
+        $locked = $this->isLocked();
+
+        return $this->files->filter(static fn (File $file) => $file->isImage() || ($file->isVideo() && ! $locked));
     }
 
     /**

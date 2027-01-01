@@ -18,6 +18,7 @@ use Modules\Load\Http\Resources\DownResource;
 use Modules\Load\Http\Resources\LoadResource;
 use Modules\Load\Models\Down;
 use Modules\Load\Models\Load;
+use Modules\Load\Services\DownPurchaseService;
 use Modules\Load\Services\DownService;
 
 class DownApiController extends Controller
@@ -98,6 +99,26 @@ class DownApiController extends Controller
     }
 
     /**
+     * Покупка платной загрузки
+     */
+    public function buy(int $id, Request $request, DownPurchaseService $purchases, #[CurrentUser] User $user): JsonResponse
+    {
+        $request->validate(['price' => ['required', 'integer']]);
+
+        $down = Down::query()->findOrFail($id);
+        $this->authorize('view', $down);
+
+        $purchases->buy($user, $down, $request->integer('price'));
+
+        $down->load('user', 'category', 'files');
+
+        return response()->json([
+            'message' => __('load::loads.purchase_success'),
+            'down'    => DownResource::make($down),
+        ]);
+    }
+
+    /**
      * Редактирование своей непроверенной загрузки
      */
     public function update(int $id, OwnDownRequest $request): JsonResponse
@@ -109,6 +130,7 @@ class DownApiController extends Controller
             'title'       => $request->string('title')->value(),
             'text'        => $request->string('text')->value(),
             'links'       => $request->links(),
+            ...$request->price(),
         ]);
 
         $down->load('user', 'category', 'files');

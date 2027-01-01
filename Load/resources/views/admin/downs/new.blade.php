@@ -26,6 +26,7 @@
                         <div class="section-title">
                             <i class="fa fa-file"></i>
                             <a href="{{ route('downs.view', ['id' => $data->id]) }}">{{ $data->title }}</a> <span class="badge bg-adaptive">{{ $data->count_comments }}</span>
+                            @include('load::downs/_price', ['down' => $data])
                         </div>
                     </div>
 

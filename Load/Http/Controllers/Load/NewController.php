@@ -24,7 +24,7 @@ class NewController extends Controller
 
         $downs = Down::query()
             ->active()
-            ->with('user', 'category', 'poll')
+            ->with('user', 'category', 'poll', 'files')
             ->orderBy(...$orderBy)
             ->orderBy('downs.id', $orderBy[1])
             ->paginate(setting('downlist'))

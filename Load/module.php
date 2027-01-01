@@ -9,7 +9,7 @@ use Modules\Load\Observers\FileObserver;
 return [
     'name'        => 'Загрузки',
     'description' => 'Файловый архив по категориям с модерацией загрузок, скриншотами, комментариями и рейтингом',
-    'version'     => '1.7.3',
+    'version'     => '1.8.0',
     'requires'    => '14.9.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',
@@ -18,8 +18,16 @@ return [
     'models' => [
         Down::class => [
             'label'  => 'load::loads.loads',
-            'search' => ['view' => 'load::search/_downs', 'with' => ['category']],
-            'feed'   => ['with' => ['user', 'files', 'category.parent'], 'view' => 'load::feeds/_downs'],
+            'search' => ['view' => 'load::search/_downs', 'with' => ['category', 'files']],
+            'feed'   => [
+                'with' => ['user', 'files', 'category.parent'],
+                'view' => 'load::feeds/_downs',
+                // Лента отдаёт прямые пути к файлам: у некупленной платной загрузки их быть не должно
+                'api' => static fn (Down $down): array => [
+                    'price'     => $down->isPaid() ? $down->price : 0,
+                    'is_locked' => $down->isLocked(),
+                ] + ($down->isLocked() ? ['files' => []] : []),
+            ],
             'upload' => 'file',
             'rating' => true,
             // Файлы на модерации в счётчик не идут

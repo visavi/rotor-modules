@@ -21,6 +21,10 @@
 @stop
 
 @section('content')
+    @if ($showPurchases)
+        <a href="{{ route('admin.downs.purchases') }}" class="btn btn-adaptive btn-sm mb-3"><i class="fa fa-coins"></i> {{ __('load::loads.purchases') }}</a>
+    @endif
+
     @if ($new)
         <a href="{{ route('admin.downs.new') }}" class="btn btn-success btn-sm">{{ __('load::loads.pending') }} <span class="badge bg-adaptive">{{ $new }}</span></a>
         <hr>
