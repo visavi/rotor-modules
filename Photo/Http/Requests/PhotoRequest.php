@@ -7,7 +7,6 @@ namespace Modules\Photo\Http\Requests;
 use App\Rules\TextLengthRule;
 use App\Services\AdultService;
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\Photo\Models\Photo;
 
 /**
  * Фото — правка на сайте, в админке и в API
@@ -38,16 +37,14 @@ class PhotoRequest extends FormRequest
 
     /**
      * Поля фото из запроса
-     *
-     * @param Photo|null $photo правимое фото, у нового — null
      */
-    public function photoFields(?Photo $photo = null): array
+    public function photoFields(): array
     {
         return [
             'title'  => $this->string('title')->value(),
             'text'   => $this->string('text')->value(),
             'closed' => $this->boolean('closed'),
-            ...AdultService::field($this, (bool) $photo?->adult),
+            ...AdultService::field($this),
         ];
     }
 }

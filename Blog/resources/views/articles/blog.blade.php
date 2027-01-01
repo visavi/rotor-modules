@@ -93,6 +93,7 @@
                         <div>
                             <i class="fa fa-pencil-alt"></i>
                             <a href="{{ route('articles.view', ['slug' => $article->slug]) }}" class="section-title">{{ $article->title }}</a>
+                            @include('app/_adult_badge', ['model' => $article])
                             @if ($article->isNew())
                                 <span class="badge text-bg-success">NEW</span>
                             @endif
@@ -105,9 +106,13 @@
                 </div>
 
                 <div class="section-content short-view">
-                    <div class="section-message">
-                        {{ $article->getText() }}
-                    </div>
+                    @if ($article->isAdultHidden())
+                        @include('app/_adult')
+                    @else
+                        <div class="section-message">
+                            {{ $article->getText() }}
+                        </div>
+                    @endif
                 </div>
 
                 <div class="section-footer">

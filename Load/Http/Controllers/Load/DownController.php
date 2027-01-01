@@ -9,6 +9,7 @@ use App\Models\File;
 use App\Models\Flood;
 use App\Models\Reader;
 use App\Models\User;
+use App\Services\AdultService;
 use App\Traits\HandlesComments;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -164,6 +165,7 @@ class DownController extends Controller
             'text'        => $request->string('text')->value(),
             'links'       => $request->links(),
             ...$request->price(),
+            ...AdultService::field($request),
         ]);
 
         return redirect()->route('downs.view', ['id' => $down->id])
@@ -188,6 +190,11 @@ class DownController extends Controller
         }
 
         $this->authorize('view', $down);
+
+        // На странице загрузки заглушка с подтверждением возраста
+        if ($down->isAdultHidden()) {
+            return redirect()->route('downs.view', ['id' => $down->id]);
+        }
 
         if ($down->isLocked()) {
             return redirect()->route('downs.view', ['id' => $down->id])
@@ -217,6 +224,11 @@ class DownController extends Controller
         }
 
         $this->authorize('view', $down);
+
+        // На странице загрузки заглушка с подтверждением возраста
+        if ($down->isAdultHidden()) {
+            return redirect()->route('downs.view', ['id' => $down->id]);
+        }
 
         if ($down->isLocked()) {
             return redirect()->route('downs.view', ['id' => $down->id])
@@ -324,8 +336,8 @@ class DownController extends Controller
                 ->setMaxAge(self::ZIP_CACHE_MAX_AGE)
                 ->setEtag(md5($file->id . ':' . $zid . ':' . $document['crc']));
 
-            // Купленное общий кеш не хранит: прокси раздал бы его всем
-            return $down->isPaid() ? $response->setPrivate() : $response->setPublic();
+            // Купленное и 18+ общий кеш не хранит: прокси раздал бы их всем
+            return $down->isPaid() || $down->adult ? $response->setPrivate() : $response->setPublic();
         }
 
         if (! mb_check_encoding($content, 'utf-8')) {

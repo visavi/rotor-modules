@@ -42,6 +42,7 @@ class ArticleRequest extends FormRequest
             'text'    => ['required', 'string', new TextLengthRule((int) setting('blog_text_min'), (int) setting('blog_text_max'))],
             'tags'    => ['required', 'array', 'between:1,10'],
             'tags.*'  => ['string', 'min:' . setting('blog_tag_min'), 'max:' . setting('blog_tag_max')],
+            'adult'   => ['nullable', 'boolean'],
             'draft'   => ['nullable', 'boolean'],
             'publish' => ['nullable', 'boolean'],
             // Отложенная публикация: отмеченный флажок без даты оставлял статью неактивной навсегда

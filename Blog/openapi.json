@@ -137,6 +137,10 @@
                                     "published_at": {
                                         "type": "string",
                                         "format": "date-time"
+                                    },
+                                    "adult": {
+                                        "type": "boolean",
+                                        "description": "Отметка 18+. Принимается, если 18+ включён на сайте; без поля не меняется"
                                     }
                                 }
                             }
@@ -342,6 +346,10 @@
                                     "published_at": {
                                         "type": "string",
                                         "format": "date-time"
+                                    },
+                                    "adult": {
+                                        "type": "boolean",
+                                        "description": "Отметка 18+. Принимается, если 18+ включён на сайте; без поля не меняется"
                                     }
                                 }
                             }
@@ -468,6 +476,14 @@
                     },
                     "text": {
                         "type": "string"
+                    },
+                    "adult": {
+                        "type": "boolean",
+                        "description": "Запись с отметкой 18+. Если 18+ выключен на сайте — всегда false"
+                    },
+                    "adult_hidden": {
+                        "type": "boolean",
+                        "description": "Содержимое скрыто: возраст не подтверждён. Текста и вложений в ответе нет"
                     },
                     "url": {
                         "type": "string",

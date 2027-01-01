@@ -2,7 +2,7 @@
 
 @section('title', $article->title)
 
-@section('description', truncateDescription($article->text))
+@section('description', truncateDescription($article->isAdultHidden() ? '' : $article->text))
 @section('canonical', $article->getViewUrl())
 @section('og_type', 'article')
 @section('image', $article->getOgImage())
@@ -70,13 +70,19 @@
     @endif
 
     <div class="section mb-3 shadow">
-        @if ($article->getDetachedMedia()->isNotEmpty())
-            @include('app/_media_slider', ['model' => $article, 'files' => $article->getDetachedMedia()])
-        @endif
+        @include('app/_adult_badge', ['model' => $article])
 
-        <div class="section-message">
-            {{ $article->getText() }}
-        </div>
+        @if ($article->isAdultHidden())
+            @include('app/_adult')
+        @else
+            @if ($article->getDetachedMedia()->isNotEmpty())
+                @include('app/_media_slider', ['model' => $article, 'files' => $article->getDetachedMedia()])
+            @endif
+
+            <div class="section-message">
+                {{ $article->getText() }}
+            </div>
+        @endif
 
         {{ __('main.added') }}: {{ $article->user->getProfile() }}
         <small class="section-date text-muted fst-italic">{{ dateFixed($article->created_at) }}</small><br>

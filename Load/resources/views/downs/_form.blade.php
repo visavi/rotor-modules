@@ -61,6 +61,10 @@
         'model' => $down,
     ])
 
+    <div class="mb-3">
+        @include('app/_adult_field', ['model' => $down])
+    </div>
+
     <button class="btn btn-primary">{{ $down->id ? __('main.edit') : __('main.upload') }}</button>
 </form>
 

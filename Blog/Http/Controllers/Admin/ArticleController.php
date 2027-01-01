@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Blog\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Services\AdultService;
 use App\Support\CategoryTree;
 use App\Support\Restatement;
 use Illuminate\Http\RedirectResponse;
@@ -187,6 +188,7 @@ class ArticleController extends AdminController
             'draft'        => $isDraft,
             'active'       => $isPublish || (! $isDraft && ! $publishedAt && $article->active),
             'published_at' => $publishedAt,
+            ...AdultService::field($request),
         ]);
 
         $article->syncTags($request->tagNames());

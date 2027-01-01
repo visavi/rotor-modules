@@ -14,14 +14,19 @@
             <div class="section-title">
                 <h3><a class="post-title" href="{{ route('downs.view', ['id' => $post->id]) }}">{{ $post->title }}</a></h3>
                 @include('load::downs/_price', ['down' => $post])
+                @include('app/_adult_badge', ['model' => $post])
             </div>
         </div>
     </div>
 
     <div class="section-content short-view">
-        <div class="section-message">
-            {{ renderHtml($post->text) }}
-        </div>
+        @if ($post->isAdultHidden())
+            @include('app/_adult')
+        @else
+            <div class="section-message">
+                {{ renderHtml($post->text) }}
+            </div>
+        @endif
 
         <small class="section-date text-muted fst-italic">{{ dateFixed($post->created_at) }}</small>
     </div>

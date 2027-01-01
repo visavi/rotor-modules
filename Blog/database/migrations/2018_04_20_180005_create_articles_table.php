@@ -20,6 +20,8 @@ return new class extends Migration {
                 $table->integer('count_comments')->default(0);
                 $table->boolean('active')->default(true);
                 $table->boolean('draft')->default(false);
+                // Отметка 18+
+                $table->boolean('adult')->default(false);
                 $table->timestamp('published_at')->nullable();
                 $table->dateTime('created_at');
                 $table->dateTime('updated_at')->nullable();

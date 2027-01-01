@@ -13,14 +13,19 @@
         <div class="flex-grow-1">
             <div class="section-title">
                 <h3><a class="post-title" href="{{ route('articles.view', ['slug' => $post->slug]) }}">{{ $post->title }}</a></h3>
+                @include('app/_adult_badge', ['model' => $post])
             </div>
         </div>
     </div>
 
     <div class="section-content short-view">
-        <div class="section-message">
-            {{ renderHtml($post->text) }}
-        </div>
+        @if ($post->isAdultHidden())
+            @include('app/_adult')
+        @else
+            <div class="section-message">
+                {{ renderHtml($post->text) }}
+            </div>
+        @endif
 
         <small class="section-date text-muted fst-italic">{{ dateFixed($post->created_at) }}</small>
     </div>

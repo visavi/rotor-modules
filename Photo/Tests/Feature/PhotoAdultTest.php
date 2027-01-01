@@ -159,18 +159,17 @@ class PhotoAdultTest extends ModuleTestCase
         $this->assertTrue(Photo::query()->where('title', 'Новый снимок')->firstOrFail()->adult);
     }
 
-    public function testAuthorCannotRemoveMarkButStaffCan(): void
+    public function testAuthorAndStaffRemoveMark(): void
     {
         $data = ['title' => 'Взрослый снимок', 'text' => 'Секретное описание', 'adult' => 0];
 
-        $this->actingAs($this->author)->get(route('photos.edit', ['id' => $this->photo->id]))->assertOk()->assertSee(__('main.adult_locked'));
-        $this->post(route('photos.edit', ['id' => $this->photo->id]), $data)->assertSessionHasNoErrors();
-        $this->assertTrue($this->photo->fresh()->adult);
+        foreach (['photos.edit' => $this->author, 'admin.photos.edit' => User::factory()->create(['level' => User::BOSS])] as $route => $user) {
+            $this->photo->update(['adult' => true]);
 
-        $this->actingAs(User::factory()->create(['level' => User::BOSS]));
-        $this->get(route('admin.photos.edit', ['id' => $this->photo->id]))->assertOk()->assertDontSee(__('main.adult_locked'));
-        $this->post(route('admin.photos.edit', ['id' => $this->photo->id]), $data)->assertSessionHasNoErrors();
-        $this->assertFalse($this->photo->fresh()->adult);
+            $this->actingAs($user)->get(route($route, ['id' => $this->photo->id]))->assertOk()->assertSee('name="adult"', false);
+            $this->post(route($route, ['id' => $this->photo->id]), $data)->assertSessionHasNoErrors();
+            $this->assertFalse($this->photo->refresh()->adult);
+        }
     }
 
     public function testUnmarkedPhotoIsOpenForEveryone(): void

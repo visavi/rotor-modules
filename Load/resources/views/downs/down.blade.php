@@ -2,7 +2,7 @@
 
 @section('title', $down->title)
 
-@section('description', truncateDescription($down->text))
+@section('description', truncateDescription($down->isAdultHidden() ? '' : $down->text))
 @section('canonical', $down->getViewUrl())
 @section('og_type', 'article')
 @section('image', $down->getOgImage())
@@ -44,77 +44,83 @@
 
     <div class="section mb-3 shadow">
     <div class="section-content">
-        @if ($down->getDetachedMedia()->isNotEmpty())
-            @include('app/_media_slider', ['model' => $down, 'files' => $down->getDetachedMedia()])
-        @endif
+        @include('app/_adult_badge', ['model' => $down])
 
-        <div class="section-message">
-            {{ $down->getText() }}
-        </div>
-
-        @if ($locked)
-            @include('load::downs/_locked_files')
-
-            @if (auth()->check())
-                <form action="{{ route('downs.buy', ['id' => $down->id]) }}" method="post" data-confirm="{{ __('load::loads.purchase_confirm', ['price' => plural($down->price, setting('moneyname'))]) }}">
-                    @csrf
-                    <input type="hidden" name="price" value="{{ $down->price }}">
-                    <button class="btn btn-success"><i class="fa fa-coins"></i> {{ __('load::loads.purchase_buy', ['price' => plural($down->price, setting('moneyname'))]) }}</button>
-                </form>
-            @else
-                @include('load::downs/_price')
-                {{ showError(__('load::loads.purchase_login', ['url' => route('login')])) }}
+        @if ($down->isAdultHidden())
+            @include('app/_adult', ['media' => $down->getDetachedMedia()->isNotEmpty()])
+        @else
+            @if ($down->getDetachedMedia()->isNotEmpty())
+                @include('app/_media_slider', ['model' => $down, 'files' => $down->getDetachedMedia()])
             @endif
-        @elseif ($down->links || $down->files->isNotEmpty())
-            {{-- Видео играет в слайдере, но купленное нужно ещё и скачать --}}
-            @foreach ($down->isPaid() ? $down->getPaidFiles() : $down->getFiles() as $file)
-                <div class="media-file mb-3">
-                    @if ($file->path && file_exists(public_path($file->path)))
-                        @if ($file->extension === 'mp3')
-                            <div>
-                                <audio src="{{ $file->path }}" style="max-width:100%;" preload="metadata" controls controlsList="{{ $allowDownload ? null : 'nodownload' }}"></audio>
-                            </div>
-                        @endif
 
-                        <div class="mb-2">
-                            {{ icons($file->extension) }}
-                            <b>{{ $file->name }}</b>
-                            <span class="text-muted small">{{ formatSize($file->size) }}</span>
-                        </div>
+            <div class="section-message">
+                {{ $down->getText() }}
+            </div>
 
-                        <div class="d-flex flex-wrap gap-2">
-                            @if ($allowDownload)
-                                <a class="btn btn-success" href="{{ route('downs.download', ['id' => $down->id, 'fid' => $file->id ]) }}"><i class="fa fa-download"></i> {{ __('main.download') }}</a>
-                            @endif
+            @if ($locked)
+                @include('load::downs/_locked_files')
 
-                            {{-- Гостям просмотр архива закрыт, кнопку не показываем --}}
-                            @if ($file->extension === 'zip' && auth()->check())
-                                <a class="btn btn-outline-primary" href="{{ route('downs.zip', ['id' => $down->id, 'fid' => $file->id]) }}"><i class="fa fa-folder-open"></i> {{ __('load::loads.view_archive') }}</a>
-                            @endif
-                        </div>
-                    @else
-                        <i class="fa fa-download"></i> {{ __('main.file_not_found') }}
-                    @endif
-                </div>
-            @endforeach
-
-            @if ($down->links && $allowDownload)
-                @foreach ($down->links as $linkId => $link)
+                @if (auth()->check())
+                    <form action="{{ route('downs.buy', ['id' => $down->id]) }}" method="post" data-confirm="{{ __('load::loads.purchase_confirm', ['price' => plural($down->price, setting('moneyname'))]) }}">
+                        @csrf
+                        <input type="hidden" name="price" value="{{ $down->price }}">
+                        <button class="btn btn-success"><i class="fa fa-coins"></i> {{ __('load::loads.purchase_buy', ['price' => plural($down->price, setting('moneyname'))]) }}</button>
+                    </form>
+                @else
+                    @include('load::downs/_price')
+                    {{ showError(__('load::loads.purchase_login', ['url' => route('login')])) }}
+                @endif
+            @elseif ($down->links || $down->files->isNotEmpty())
+                {{-- Видео играет в слайдере, но купленное нужно ещё и скачать --}}
+                @foreach ($down->isPaid() ? $down->getPaidFiles() : $down->getFiles() as $file)
                     <div class="media-file mb-3">
-                        <div class="mb-2">
-                            <i class="fa fa-link"></i>
-                            <b>{{ basename($link) }}</b>
-                        </div>
-                        <a class="btn btn-success" href="{{ route('downs.download-link', ['id' => $down->id, 'lid' => $linkId]) }}"><i class="fa fa-download"></i> {{ __('main.download') }}</a>
+                        @if ($file->path && file_exists(public_path($file->path)))
+                            @if ($file->extension === 'mp3')
+                                <div>
+                                    <audio src="{{ $file->path }}" style="max-width:100%;" preload="metadata" controls controlsList="{{ $allowDownload ? null : 'nodownload' }}"></audio>
+                                </div>
+                            @endif
+
+                            <div class="mb-2">
+                                {{ icons($file->extension) }}
+                                <b>{{ $file->name }}</b>
+                                <span class="text-muted small">{{ formatSize($file->size) }}</span>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                @if ($allowDownload)
+                                    <a class="btn btn-success" href="{{ route('downs.download', ['id' => $down->id, 'fid' => $file->id ]) }}"><i class="fa fa-download"></i> {{ __('main.download') }}</a>
+                                @endif
+
+                                {{-- Гостям просмотр архива закрыт, кнопку не показываем --}}
+                                @if ($file->extension === 'zip' && auth()->check())
+                                    <a class="btn btn-outline-primary" href="{{ route('downs.zip', ['id' => $down->id, 'fid' => $file->id]) }}"><i class="fa fa-folder-open"></i> {{ __('load::loads.view_archive') }}</a>
+                                @endif
+                            </div>
+                        @else
+                            <i class="fa fa-download"></i> {{ __('main.file_not_found') }}
+                        @endif
                     </div>
                 @endforeach
-            @endif
 
-            @if (! $allowDownload)
-                {{ showError(__('load::loads.download_login', ['url' => route('login')])) }}
+                @if ($down->links && $allowDownload)
+                    @foreach ($down->links as $linkId => $link)
+                        <div class="media-file mb-3">
+                            <div class="mb-2">
+                                <i class="fa fa-link"></i>
+                                <b>{{ basename($link) }}</b>
+                            </div>
+                            <a class="btn btn-success" href="{{ route('downs.download-link', ['id' => $down->id, 'lid' => $linkId]) }}"><i class="fa fa-download"></i> {{ __('main.download') }}</a>
+                        </div>
+                    @endforeach
+                @endif
+
+                @if (! $allowDownload)
+                    {{ showError(__('load::loads.download_login', ['url' => route('login')])) }}
+                @endif
+            @else
+                {{ showError(__('main.not_uploaded')) }}
             @endif
-        @else
-            {{ showError(__('main.not_uploaded')) }}
         @endif
     </div>
 

@@ -13,6 +13,7 @@ use App\Models\File;
 use App\Models\Poll;
 use App\Models\User;
 use App\Traits\AddFileToArchiveTrait;
+use App\Traits\AdultTrait;
 use App\Traits\CommentableTrait;
 use App\Traits\ConvertVideoTrait;
 use App\Traits\FeedableTrait;
@@ -46,6 +47,7 @@ use Modules\Load\Services\DownPurchaseService;
  * @property bool                 $active
  * @property array                $links
  * @property int                  $price
+ * @property bool                 $adult
  * @property CarbonImmutable      $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read User                       $user
@@ -63,6 +65,7 @@ class Down extends Model
     use HasFactory;
 
     use AddFileToArchiveTrait;
+    use AdultTrait;
     use CommentableTrait;
     use ConvertVideoTrait;
     use FeedableTrait;

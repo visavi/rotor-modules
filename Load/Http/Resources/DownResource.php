@@ -8,6 +8,7 @@ use App\Http\Resources\AuthorResource;
 use App\Http\Resources\Concerns\ResolvesAttachments;
 use App\Http\Resources\FileResource;
 use App\Models\File;
+use App\Services\AdultService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Load\Models\Down;
@@ -21,15 +22,19 @@ class DownResource extends JsonResource
     {
         // Гостю скачивание можно запретить настройкой, платное закрыто до покупки
         $locked = $this->isLocked();
-        $allowDownload = ! $locked && (auth()->check() || setting('down_guest_download'));
+        $hidden = $this->isAdultHidden();
+        $allowDownload = ! $locked && ! $hidden && (auth()->check() || setting('down_guest_download'));
 
         return [
-            'id'          => $this->id,
-            'title'       => $this->title,
-            'text'        => absolutizeUrls($this->text),
-            'url'         => $this->getViewUrl(),
-            'breadcrumbs' => $this->getBreadcrumbs(),
-            'category_id' => $this->category_id,
+            'id'    => $this->id,
+            'title' => $this->title,
+            'text'  => $hidden ? null : absolutizeUrls($this->text),
+            // Запись 18+; adult_hidden — содержимое скрыто, пока возраст не подтверждён
+            'adult'        => AdultService::marked($this->resource),
+            'adult_hidden' => $hidden,
+            'url'          => $this->getViewUrl(),
+            'breadcrumbs'  => $this->getBreadcrumbs(),
+            'category_id'  => $this->category_id,
             // Категория записи, как раздел у темы форума
             'category' => LoadResource::make($this->whenLoaded('category')),
             'rating'   => $this->rating,
@@ -44,15 +49,15 @@ class DownResource extends JsonResource
             'downloads'      => $this->loads,
             'comments_count' => $this->count_comments,
             'user'           => AuthorResource::make($this->user),
-            'media'          => FileResource::collection($this->resolveMedia($this->resource)),
+            'media'          => FileResource::collection($hidden ? collect() : $this->resolveMedia($this->resource)),
             // Цена в деньгах сайта, is_locked — файлы закрыты до покупки
             'price'     => $this->isPaid() ? $this->price : 0,
             'is_locked' => $locked,
             // Дистрибутив отдаётся ссылкой на роут скачивания: прямой путь обошёл бы
             // счётчик загрузок и запрет скачивания гостям
             'can_download' => (bool) $allowDownload,
-            'files'        => $this->downloadFiles($allowDownload),
-            'links'        => $this->downloadLinks($allowDownload),
+            'files'        => $hidden ? [] : $this->downloadFiles($allowDownload),
+            'links'        => $hidden ? [] : $this->downloadLinks($allowDownload),
             'created_at'   => dateFixed($this->created_at, 'c', true),
             'updated_at'   => dateFixed($this->updated_at, 'c', true),
         ];

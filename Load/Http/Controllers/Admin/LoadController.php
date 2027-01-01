@@ -7,6 +7,7 @@ namespace Modules\Load\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\AdminController;
 use App\Models\File;
 use App\Models\User;
+use App\Services\AdultService;
 use App\Support\CategoryTree;
 use App\Support\Restatement;
 use Illuminate\Http\RedirectResponse;
@@ -201,6 +202,7 @@ class LoadController extends AdminController
             'text'        => $request->string('text')->value(),
             'links'       => $request->links(),
             ...$request->price(),
+            ...AdultService::field($request),
         ]);
 
         // Счётчик ведёт только опубликованные загрузки

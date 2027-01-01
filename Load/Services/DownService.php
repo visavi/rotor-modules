@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Load\Services;
 
 use App\Models\User;
+use App\Services\AdultService;
 use App\Services\FileService;
 use Illuminate\Http\UploadedFile;
 use Modules\Load\Http\Requests\DownRequest;
@@ -35,6 +36,7 @@ class DownService
             'active'      => isAdmin(User::ADMIN),
             'links'       => $request->links(),
             ...$request->price(),
+            ...AdultService::field($request),
         ]);
 
         // Файлы можно приложить к запросу или загрузить заранее — с relate_id = 0

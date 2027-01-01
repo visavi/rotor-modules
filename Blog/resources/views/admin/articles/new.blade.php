@@ -24,6 +24,7 @@
                 <div class="section-title">
                     <i class="fa fa-pencil-alt"></i>
                     <a href="{{ route('articles.view', ['slug' => $article->slug]) }}">{{ $article->title }}</a> <span class="badge bg-adaptive">{{ formatNum($article->rating) }}</span>
+                    @include('app/_adult_badge', ['model' => $article])
 
                     <div class="float-end">
                         <a href="{{ route('admin.articles.edit', ['id' => $article->id]) }}" title="{{ __('main.edit') }}"><i class="fa fa-pencil-alt"></i></a>

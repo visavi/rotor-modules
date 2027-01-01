@@ -34,6 +34,7 @@
                         <div class="section-title">
                             <i class="fa fa-file"></i>
                             <a href="{{ route('downs.view', ['id' => $down->id]) }}">{{ $down->title }}</a>
+                            @include('app/_adult_badge', ['model' => $down])
                             @include('load::downs/_price')
                         </div>
                     </div>

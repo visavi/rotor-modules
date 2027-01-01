@@ -10,6 +10,7 @@ use App\Models\File;
 use App\Models\Flood;
 use App\Models\Reader;
 use App\Models\User;
+use App\Services\AdultService;
 use App\Services\FileService;
 use App\Support\CategoryTree;
 use App\Traits\HandlesComments;
@@ -166,6 +167,7 @@ class ArticleController extends Controller
             'draft'        => $isDraft,
             'active'       => ! $isDraft && ! $publishedAt && ! $isModeration,
             'published_at' => $publishedAt,
+            ...AdultService::field($request),
         ]);
 
         $article->syncTags($request->tagNames());
@@ -224,6 +226,7 @@ class ArticleController extends Controller
             // а снятую администрацией статью автор сам вернуть не может
             'active'       => ! $isModeration && ! $isHeld && ($isPublish || (! $isDraft && ! $request->publishedAt() && $article->active)),
             'published_at' => $publishedAt,
+            ...AdultService::field($request),
         ]);
 
         $article->syncTags($request->tagNames());

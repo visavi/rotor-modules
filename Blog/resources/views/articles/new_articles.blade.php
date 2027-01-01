@@ -33,6 +33,7 @@
                     <div class="flex-grow-1">
                         <i class="fa fa-pencil-alt"></i>
                         <a href="{{ route('articles.view', ['slug' => $article->slug]) }}" class="section-title">{{ $article->title }}</a>
+                        @include('app/_adult_badge', ['model' => $article])
                     </div>
                     <div class="ms-2 flex-shrink-0">
                         @include('app/_rating', ['model' => $article, 'vote' => $article->poll?->vote])

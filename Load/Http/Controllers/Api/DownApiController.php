@@ -7,6 +7,7 @@ namespace Modules\Load\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Flood;
 use App\Models\User;
+use App\Services\AdultService;
 use App\Traits\HandlesApiComments;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
@@ -131,6 +132,7 @@ class DownApiController extends Controller
             'text'        => $request->string('text')->value(),
             'links'       => $request->links(),
             ...$request->price(),
+            ...AdultService::field($request),
         ]);
 
         $down->load('user', 'category', 'files');

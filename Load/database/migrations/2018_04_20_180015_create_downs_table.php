@@ -21,6 +21,8 @@ return new class extends Migration {
                 $table->json('links')->nullable();
                 // Цена скачивания в деньгах сайта, 0 — бесплатно
                 $table->unsignedInteger('price')->default(0);
+                // Отметка 18+
+                $table->boolean('adult')->default(false);
                 $table->dateTime('updated_at')->nullable();
                 $table->dateTime('created_at');
 

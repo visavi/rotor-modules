@@ -19,6 +19,7 @@
         <div class="flex-grow-1">
             <div class="section-title">
                 <h3><a class="post-title" href="{{ route('articles.view', ['slug' => $post->slug]) }}">{{ $post->title }}</a></h3>
+                @include('app/_adult_badge', ['model' => $post])
             </div>
         </div>
 
@@ -28,13 +29,17 @@
     </div>
 
     <div class="section-content short-view">
-        @if ($post->getDetachedMedia()->isNotEmpty())
-            @include('app/_media_slider', ['model' => $post, 'files' => $post->getDetachedMedia()])
-        @endif
+        @if ($post->isAdultHidden())
+            @include('app/_adult')
+        @else
+            @if ($post->getDetachedMedia()->isNotEmpty())
+                @include('app/_media_slider', ['model' => $post, 'files' => $post->getDetachedMedia()])
+            @endif
 
-        <div class="section-message">
-            {{ $post->getText() }}
-        </div>
+            <div class="section-message">
+                {{ $post->getText() }}
+            </div>
+        @endif
     </div>
 
     <div class="section-body">

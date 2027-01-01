@@ -29,6 +29,7 @@
             <div class="card mb-3">
                 <div class="card-body">
                     <h5 class="card-title"><a href="{{ route('articles.view', ['slug' => $article->slug]) }}">{{ $article->title }}</a> <span class="badge bg-adaptive">{{ formatNum($article->rating) }}</span></h5>
+                    @include('app/_adult_badge', ['model' => $article])
 
                     @if ($article->category->parent->id)
                         <a href="{{ route('blogs.blog', ['id' => $article->category->parent->id]) }}">{{ $article->category->parent->name }}</a> /
@@ -36,9 +37,13 @@
 
                     <a href="{{ route('blogs.blog', ['id' => $article->category->id]) }}">{{ $article->category->name }}</a>
 
-                    <p class="card-text">
-                        {{ $article->getText() }}
-                    </p>
+                    @if ($article->isAdultHidden())
+                        @include('app/_adult')
+                    @else
+                        <p class="card-text">
+                            {{ $article->getText() }}
+                        </p>
+                    @endif
                 </div>
                 <div class="card-footer text-muted">
                     {{ __('main.author') }}: {{ $article->user->getProfile() }} <small class="section-date text-muted fst-italic">{{ dateFixed($article->created_at) }}</small>

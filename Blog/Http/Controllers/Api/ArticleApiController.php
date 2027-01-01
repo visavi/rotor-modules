@@ -7,6 +7,7 @@ namespace Modules\Blog\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Flood;
 use App\Models\User;
+use App\Services\AdultService;
 use App\Services\FileService;
 use App\Traits\HandlesApiComments;
 use Illuminate\Http\JsonResponse;
@@ -125,6 +126,7 @@ class ArticleApiController extends Controller
             'draft'        => $isDraft,
             'active'       => ! $isDraft && ! $publishedAt && ! $isModeration,
             'published_at' => $publishedAt,
+            ...AdultService::field($request),
         ]);
 
         $article->syncTags($request->tagNames());
@@ -171,6 +173,7 @@ class ArticleApiController extends Controller
             // а снятую администрацией статью автор сам вернуть не может
             'active'       => ! $isModeration && ! $isHeld && ($isPublish || (! $isDraft && ! $request->publishedAt() && $article->active)),
             'published_at' => $publishedAt,
+            ...AdultService::field($request),
         ]);
 
         $article->syncTags($request->tagNames());

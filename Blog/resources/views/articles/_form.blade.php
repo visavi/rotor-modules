@@ -62,6 +62,10 @@
 
     @include('app/_upload_media', ['model' => $article])
 
+    <div class="mb-3">
+        @include('app/_adult_field', ['model' => $article])
+    </div>
+
     <button class="btn btn-primary">
         {{ $article->exists ? __('main.change') : __('main.publish') }}
     </button>

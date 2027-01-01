@@ -48,6 +48,11 @@ class DownPurchaseService
         // Список мог устареть: покупка в соседней вкладке
         unset($this->purchased[$user->id]);
 
+        // Сначала возраст: иначе заплатили бы за то, что не откроется
+        if ($down->isAdultHidden()) {
+            $this->fail('main.adult_denied');
+        }
+
         if (! $down->isLocked($user)) {
             $this->fail('load::loads.purchase_not_needed');
         }

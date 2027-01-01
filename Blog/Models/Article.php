@@ -12,6 +12,7 @@ use App\Models\File;
 use App\Models\Poll;
 use App\Models\User;
 use App\Services\ThumbnailService;
+use App\Traits\AdultTrait;
 use App\Traits\CommentableTrait;
 use App\Traits\ConvertVideoTrait;
 use App\Traits\FeedableTrait;
@@ -49,6 +50,7 @@ use Illuminate\Support\Str;
  * @property ?CarbonImmutable $updated_at
  * @property bool             $active
  * @property bool             $draft
+ * @property bool             $adult
  * @property ?CarbonImmutable $published_at
  * @property-read User                     $user
  * @property-read Collection<int, File>    $files
@@ -64,6 +66,7 @@ class Article extends Model
     /** @use HasFactory<\Modules\Blog\Tests\Factories\ArticleFactory> */
     use HasFactory;
 
+    use AdultTrait;
     use CommentableTrait;
     use PollableTrait;
     use FileableTrait;

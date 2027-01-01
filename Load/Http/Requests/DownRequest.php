@@ -51,6 +51,7 @@ class DownRequest extends FormRequest
                 Rule::unique('downs', 'title')->ignore($this->route('id')),
             ],
             'text'    => ['required', 'string', new TextLengthRule((int) setting('down_text_min'), (int) setting('down_text_max'))],
+            'adult'   => ['nullable', 'boolean'],
             'links'   => ['nullable', 'array'],
             'links.*' => ['string', 'min:' . setting('down_link_min'), 'max:' . setting('down_link_max'), 'url'],
             ...(setting('down_paid') ? ['price' => DownPriceRequest::priceRules()] : []),

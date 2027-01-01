@@ -24,7 +24,8 @@ class DownPolicy
     }
 
     /**
-     * Файлы платной загрузки — после покупки, автору и администрации сразу
+     * Файлы платной загрузки — после покупки, 18+ — после подтверждения возраста,
+     * автору и администрации сразу
      */
     public function download(?User $user, Down $down): Response
     {
@@ -32,6 +33,7 @@ class DownPolicy
 
         return match (true) {
             $view->denied()        => $view,
+            $down->isAdultHidden() => Response::deny(__('main.adult_hidden')),
             $down->isLocked($user) => Response::deny(__('load::loads.purchase_required')),
             default                => Response::allow(),
         };

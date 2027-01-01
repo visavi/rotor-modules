@@ -10,7 +10,7 @@ return [
     'name'        => 'Загрузки',
     'description' => 'Файловый архив по категориям с модерацией загрузок, скриншотами, комментариями и рейтингом',
     'version'     => '1.8.0',
-    'requires'    => '14.9.0',
+    'requires'    => '14.12.0',
     'author'      => 'Vantuz',
     'email'       => 'admin@visavi.net',
     'homepage'    => 'https://visavi.net',
