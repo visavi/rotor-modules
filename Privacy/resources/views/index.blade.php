@@ -20,5 +20,5 @@
         {{ __('privacy::privacy.version', ['id' => $version->number(), 'date' => dateFixed($version->created_at, 'd.m.Y', true)]) }}
     </div>
 
-    <p><a href="{{ route('privacy.policy') }}">{{ __('privacy::privacy.policy_title') }}</a></p>
+    <p><a href="{{ route('privacy.policy') }}"><i class="fas fa-user-shield fa-fw"></i> {{ __('privacy::privacy.policy_title') }}</a></p>
 @stop

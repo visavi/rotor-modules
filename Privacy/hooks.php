@@ -7,11 +7,15 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Validator;
 use Modules\Privacy\Models\PrivacyConsent;
 use Modules\Privacy\Models\PrivacyText;
+use Modules\Privacy\Support\CookieBanner;
 
 // Ссылка в подвале, под «Полезной информацией»: политика для всех, согласие — в форме регистрации
 Hook::add('footerColumnStart', static fn () => '<li>
     <a class="footer-item" href="' . route('privacy.policy') . '">' . __('privacy::privacy.footer_link') . '</a>
 </li>');
+
+// Плашка о cookie и запуск счётчиков, которые ждут согласия
+Hook::add('footer', static fn () => view('privacy::_cookie_banner', ['mode' => CookieBanner::mode()]));
 
 // Галочка согласия в форме регистрации
 Hook::add('registerFields', static fn () => view('privacy::_checkbox'));

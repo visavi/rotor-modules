@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Modules\Privacy\Models\PrivacyConsent;
 use Modules\Privacy\Models\PrivacyText;
+use Modules\Privacy\Support\CookieBanner;
 use Tests\ModuleTestCase;
 
 class PrivacyTest extends ModuleTestCase
@@ -350,6 +351,97 @@ class PrivacyTest extends ModuleTestCase
         $this->actingAs($admin)->post('/admin/privacy/policy', ['text' => '<p>Подмена</p>'])->assertForbidden();
 
         $this->assertSame(0, PrivacyText::query()->count());
+    }
+
+    public function testCookieBannerIsOffByDefault(): void
+    {
+        // Скрипт есть и без плашки: обёрнутые счётчики должны работать
+        $this->get('/rules')
+            ->assertOk()
+            ->assertSee('template[data-cookie-consent]', false)
+            ->assertDontSee('id="cookie-banner"', false)
+            ->assertDontSee(__('privacy::privacy.cookie_settings'));
+    }
+
+    public function testCookieNoticeHasNoChoice(): void
+    {
+        $this->overrideSetting('privacy_cookie_mode', CookieBanner::NOTICE);
+
+        // Кнопка отказа, которая ничего не отключает, обманывала бы посетителя
+        $this->get('/rules')
+            ->assertOk()
+            ->assertSee('data-cookie-answer="notice"', false)
+            ->assertDontSee('data-cookie-answer="necessary"', false)
+            ->assertDontSee(__('privacy::privacy.cookie_settings'));
+    }
+
+    public function testCookieChoiceCanBeChanged(): void
+    {
+        $this->overrideSetting('privacy_cookie_mode', CookieBanner::CHOICE);
+
+        $this->get('/rules')
+            ->assertOk()
+            ->assertSee('data-cookie-answer="all"', false)
+            ->assertSee('data-cookie-answer="necessary"', false)
+            ->assertDontSee(__('privacy::privacy.cookie_settings'));
+
+        $this->get('/privacy/policy')->assertOk()->assertSee('<a href="#" role="button" data-cookie-settings>', false);
+    }
+
+    public function testBossChangesCookieMode(): void
+    {
+        $this->actingAs($this->boss());
+
+        $this->get('/admin/privacy/cookies')
+            ->assertOk()
+            ->assertSee('<template data-cookie-consent>')
+            ->assertDontSee('privacy::privacy.');
+
+        $this->post('/admin/privacy/cookies', ['sets' => ['privacy_cookie_mode' => CookieBanner::CHOICE]])
+            ->assertRedirect(route('privacy.admin.cookies'))
+            ->assertSessionHas('success');
+        $this->assertDatabaseHas('settings', ['name' => 'privacy_cookie_mode', 'value' => CookieBanner::CHOICE]);
+
+        $this->post('/admin/privacy/cookies', ['sets' => ['privacy_cookie_mode' => 'unknown']])
+            ->assertSessionHasErrors('sets.privacy_cookie_mode');
+        $this->assertDatabaseHas('settings', ['name' => 'privacy_cookie_mode', 'value' => CookieBanner::CHOICE]);
+    }
+
+    public function testCookieTextIsEditable(): void
+    {
+        $this->actingAs($this->boss());
+        $default = __('privacy::privacy.cookie_text');
+        $save = fn (string $text) => $this->post('/admin/privacy/cookies', [
+            'sets' => ['privacy_cookie_mode' => CookieBanner::NOTICE, 'privacy_cookie_text' => $text],
+        ]);
+
+        $this->get('/admin/privacy/cookies')->assertOk()->assertSee($default);
+
+        // Нетронутый стандартный текст в базу не пишется, иначе он перестал бы переводиться
+        $save($default)->assertSessionHas('success');
+        $this->assertDatabaseHas('settings', ['name' => 'privacy_cookie_text', 'value' => '']);
+        $this->get('/rules')->assertSee($default);
+
+        $save('У нас Метрика <b>и cookie</b>')->assertSessionHas('success');
+        $this->get('/rules')->assertSee('У нас Метрика <b>и cookie</b>')->assertDontSee($default);
+        $this->get('/admin/privacy/cookies')->assertSee('У нас Метрика <b>и cookie</b>');
+
+        // Переносы строк из поля видны и в плашке
+        $save("Первая\r\nВторая")->assertSessionHas('success');
+        $this->get('/rules')->assertSee("<span style=\"white-space: pre-line\">Первая\r\nВторая</span>", false);
+
+        $save('')->assertSessionHas('success');
+        $this->get('/rules')->assertSee($default);
+
+        $save(str_repeat('я', 256))->assertSessionHasErrors('sets.privacy_cookie_text');
+    }
+
+    public function testOnlyBossChangesCookieMode(): void
+    {
+        $this->actingAs(User::factory()->create(['level' => User::ADMIN]));
+
+        $this->get('/admin/privacy/cookies')->assertForbidden();
+        $this->post('/admin/privacy/cookies', ['sets' => ['privacy_cookie_mode' => CookieBanner::CHOICE]])->assertForbidden();
     }
 
     private function boss(): User

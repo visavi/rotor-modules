@@ -20,5 +20,11 @@
         {{ __('privacy::privacy.policy_date', ['date' => dateFixed($policy->created_at, 'd.m.Y', true)]) }}
     </div>
 
-    <p><a href="{{ route('privacy.index') }}">{{ __('privacy::privacy.title') }}</a></p>
+    <p>
+        {{-- Открывает плашку снова: ответ можно изменить только здесь --}}
+        @if (\Modules\Privacy\Support\CookieBanner::hasChoice())
+            <a href="#" role="button" data-cookie-settings><i class="fas fa-cookie-bite fa-fw"></i> {{ __('privacy::privacy.cookie_settings') }}</a><br>
+        @endif
+        <a href="{{ route('privacy.index') }}"><i class="fas fa-file-signature fa-fw"></i> {{ __('privacy::privacy.title') }}</a>
+    </p>
 @stop

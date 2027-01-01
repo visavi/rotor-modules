@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Privacy\Http\Controllers\Admin\CookieSettingController;
 use Modules\Privacy\Http\Controllers\Admin\PrivacyTextController;
 use Modules\Privacy\Http\Controllers\PrivacyController;
 
@@ -18,5 +19,7 @@ Route::middleware(['web', 'check.admin:boss', 'admin.logger'])
         Route::post('/', 'store');
         Route::get('/policy', 'policy')->name('policy');
         Route::post('/policy', 'storePolicy');
+        Route::get('/cookies', [CookieSettingController::class, 'index'])->name('cookies');
+        Route::post('/cookies', [CookieSettingController::class, 'update']);
         Route::get('/{id}', 'show')->name('show');
     });
