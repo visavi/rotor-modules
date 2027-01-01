@@ -48,7 +48,7 @@
         @include('app/_adult_badge', ['model' => $down])
 
         @if ($down->isAdultHidden())
-            @include('app/_adult', ['media' => $down->getDetachedMedia()->isNotEmpty()])
+            @include('app/_adult')
         @else
             @if ($down->getDetachedMedia()->isNotEmpty())
                 @include('app/_media_slider', ['model' => $down, 'files' => $down->getDetachedMedia()])

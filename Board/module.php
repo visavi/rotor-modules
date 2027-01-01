@@ -17,7 +17,7 @@ return [
     'models' => [
         Item::class => [
             'label'  => 'board::boards.boards',
-            'search' => ['view' => 'board::search/_items'],
+            'search' => ['view' => 'board::search/_items', 'with' => ['user', 'category.parent']],
             'feed'   => [
                 'with'  => ['user', 'files', 'category.parent'],
                 'view'  => 'board::feeds/_items',

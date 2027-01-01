@@ -67,7 +67,7 @@
 
                 <div class="section-content">
                     @if ($photo->isAdultHidden())
-                        @include('app/_adult', ['media' => true])
+                        @include('app/_adult')
                     @else
                         @include('app/_media_slider', ['model' => $photo])
 

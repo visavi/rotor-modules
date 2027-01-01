@@ -20,7 +20,7 @@
 
     <div class="section-content short-view">
         @if ($post->isAdultHidden())
-            @include('app/_adult', ['media' => true])
+            @include('app/_adult')
         @else
             @include('app/_media_slider', ['model' => $post])
 

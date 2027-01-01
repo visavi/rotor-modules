@@ -4,6 +4,7 @@ namespace Modules\Board\Tests\Feature;
 
 use App\Models\File;
 use App\Models\User;
+use App\Support\Registry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File as FileSystem;
@@ -68,6 +69,28 @@ class BoardItemTest extends ModuleTestCase
         $this->assertSame(5000, (int) $item->price);
         $this->assertSame($item->id, $file->fresh()->relate_id);
         $this->assertSame(1, $this->board->fresh()->count_items);
+    }
+
+    // Выдачу fulltext в тесте не получить: индекс обновляется на коммите. Поэтому шаблон
+    // выводится с теми связями, которые модуль объявил для поиска
+    public function testSearchResultsLoadAuthorAndCategory(): void
+    {
+        $child = Board::factory()->create(['parent_id' => $this->board->id, 'name' => 'Телефоны', 'sort' => 1]);
+        Item::factory()->count(2)->create(['board_id' => $child->id, 'user_id' => $this->user->id]);
+
+        $search = Registry::$search[Item::$morphName];
+
+        // Ленивая загрузка запрещена, только когда записей больше одной
+        $items = Item::query()->get()->loadMissing($search['with']);
+
+        $this->assertCount(2, $items);
+
+        foreach ($items as $item) {
+            $this->view($search['view'], ['post' => $item])
+                ->assertSee('Электроника')
+                ->assertSee('Телефоны')
+                ->assertSee($this->user->getName());
+        }
     }
 
     public function testClosedCategoryIsShownUnderCategory(): void

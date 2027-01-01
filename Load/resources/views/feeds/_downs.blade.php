@@ -31,7 +31,7 @@
 
     <div class="section-content short-view">
         @if ($post->isAdultHidden())
-            @include('app/_adult', ['media' => $post->getDetachedMedia()->isNotEmpty()])
+            @include('app/_adult')
         @else
             @if ($post->getDetachedMedia()->isNotEmpty())
                 @include('app/_media_slider', ['model' => $post, 'files' => $post->getDetachedMedia()])
