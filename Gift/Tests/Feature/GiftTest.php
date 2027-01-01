@@ -271,6 +271,17 @@ class GiftTest extends ModuleTestCase
             ->assertSessionHasNoErrors();
     }
 
+    public function testAdministrationNeedsNoCaptcha(): void
+    {
+        $this->overrideSetting('privatprotect', 50);
+        $this->overrideSetting('captcha_type', 'graphical');
+        $this->user->update(['point' => 10, 'level' => User::ADMIN]);
+        $url = '/gifts/send/' . $this->gift->id;
+
+        $this->actingAs($this->user)->get($url)->assertOk()->assertDontSee('name="protect"', false);
+        $this->post($url, ['users' => [$this->recipient->login]])->assertSessionHasNoErrors();
+    }
+
     public function testRecipientDeletesOwnGift(): void
     {
         $given = $this->giveGift();

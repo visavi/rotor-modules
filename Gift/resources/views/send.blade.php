@@ -40,7 +40,7 @@
                 {{ __('gift::gifts.price') }}: <span class="badge bg-primary" id="total-price">{{ plural($gift->price, setting('moneyname')) }}</span>
             </div>
 
-            @if (auth()->user()?->point < setting('privatprotect'))
+            @if (! isAdmin() && auth()->user()?->point < setting('privatprotect'))
                 {{ getCaptcha() }}
             @endif
 

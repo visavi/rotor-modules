@@ -89,7 +89,7 @@ class GiftSendRequest extends FormRequest
             return;
         }
 
-        if ($user->point >= (int) setting('privatprotect')) {
+        if (isAdmin() || $user->point >= (int) setting('privatprotect')) {
             return;
         }
 
