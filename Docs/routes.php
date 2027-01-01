@@ -20,6 +20,7 @@ Route::middleware('web')->group(function () {
         ->prefix('docs')
         ->group(function () {
             Route::get('/find', 'search')->name('docs.search');
+            Route::get('/llms.txt', 'llms')->name('docs.llms');
             Route::get('/{page?}', 'show')->name('docs.show');
         });
 });

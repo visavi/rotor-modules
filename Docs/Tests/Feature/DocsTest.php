@@ -296,4 +296,17 @@ class DocsTest extends ModuleTestCase
         $this->assertStringContainsString('href="/docs/cache"', $html);
         $this->assertStringContainsString('href="https://example.com"', $html);
     }
+
+    public function testAiGuideIsServedAsText(): void
+    {
+        $guide = (string) $this->docs->aiGuide();
+        $this->assertNotSame('', $guide);
+
+        $response = $this->get('/docs/llms.txt')->assertOk()->assertHeader('Content-Type', 'text/plain; charset=utf-8');
+        $this->assertSame($guide, $response->getContent());
+
+        // Кнопка копирует тот же текст и есть только на своей странице
+        $this->get('/docs/rotor-ai')->assertOk()->assertSee('data-copy="' . e($guide) . '"', false);
+        $this->get('/docs/rotor-modules')->assertOk()->assertDontSee(__('docs::rotor.ai_copy'));
+    }
 }

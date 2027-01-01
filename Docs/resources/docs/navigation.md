@@ -4,6 +4,7 @@
     - [Обновление](/docs/rotor-upgrade)
     - [Деплой](/docs/rotor-deploy)
     - [Модули](/docs/rotor-modules)
+    - [Модуль с помощью ИИ](/docs/rotor-ai)
     - [Версионирование](/docs/rotor-versioning)
     - [Реестр модулей](/docs/rotor-module-registry)
     - [Интеграция с ядром](/docs/rotor-module-integration)

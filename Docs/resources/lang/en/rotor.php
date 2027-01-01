@@ -33,6 +33,8 @@ return [
     'releases_error'    => 'Failed to fetch the latest versions!',
     'commits_error'     => 'Failed to fetch the latest changes!',
     'docs_not_loaded'   => 'Documentation is not loaded',
+    'ai_copy'           => 'Copy for AI',
+    'ai_open'           => 'Open as text',
 
     'features' => [
         ['title' => 'Light and fast',     'text' => 'Minimum resources, maximum speed even on weak hardware.'],

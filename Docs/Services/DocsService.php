@@ -28,6 +28,18 @@ class DocsService
     }
 
     /**
+     * Инструкция по модулям для ИИ-помощников
+     *
+     * Файл лежит в ядре: тот же текст попадает в архив как AGENTS.md. До 14.12 его нет
+     */
+    public function aiGuide(): ?string
+    {
+        $path = resource_path('ai/modules.md');
+
+        return is_file($path) ? (string) file_get_contents($path) : null;
+    }
+
+    /**
      * Рендерит markdown в html
      *
      * Якоря в документации Laravel заданы тегами `<a name="section"></a>`, а html

@@ -6,6 +6,7 @@ namespace Modules\Docs\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Modules\Docs\Services\DocsService;
@@ -28,7 +29,9 @@ class DocsController extends Controller
             $section = 'rotor';
             $menu = $this->docs->buildMenu($page, null);
 
-            return view('docs::show', compact('content', 'title', 'menu', 'page', 'section'));
+            $guide = $page === 'rotor-ai' ? $this->docs->aiGuide() : null;
+
+            return view('docs::show', compact('content', 'title', 'menu', 'page', 'section', 'guide'));
         }
 
         if (file_exists($laravelPath)) {
@@ -59,6 +62,17 @@ class DocsController extends Controller
         }
 
         abort(404);
+    }
+
+    /**
+     * Инструкция по модулям для ИИ-помощников простым текстом
+     */
+    public function llms(): Response
+    {
+        $guide = $this->docs->aiGuide();
+        abort_if($guide === null, 404);
+
+        return response($guide, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 
     public function search(Request $request): View

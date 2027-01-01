@@ -19,6 +19,13 @@
 @include('docs::_sidebar')
 
 @section('content')
+    @if ($guide ?? null)
+        <div class="mb-3">
+            <button type="button" class="btn btn-primary" data-copy="{{ $guide }}"><i class="fas fa-copy"></i> {{ __('docs::rotor.ai_copy') }}</button>
+            <a class="btn btn-adaptive" href="{{ route('docs.llms') }}">{{ __('docs::rotor.ai_open') }}</a>
+        </div>
+    @endif
+
     @php
         $docsBody = !($synced ?? true)
             ? '<div class="alert alert-warning"><strong>Документация не загружена.</strong> Запустите команду: <code>php artisan docs:sync</code></div>'

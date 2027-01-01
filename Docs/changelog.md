@@ -2,6 +2,9 @@
 
 ## Unreleased
 - В списке хуков — `postEnd`, в колбэках — `onPostsRender` и `announcePosts`
+- Страница «Модуль с помощью ИИ»: как написать модуль с любой моделью, кнопка копирует инструкцию для чата, текстом она открывается по `/docs/llms.txt` (нужно ядро 14.12.0)
+- В списке команд — `make:module`, `module:check` и `module:migrate`
+- Исправлены примеры: имена шаблонов модуля в `module.php` и адрес файлов из `resources/assets`
 
 ## 1.0.22
 - В списке хуков — settingUserStatus и settingUserColor

@@ -28,6 +28,23 @@ php artisan docs:sync --branch=12.x
 ```
 Скачивает Laravel-документацию с репозитория `laravelsu/docs` в `modules/Docs/resources/laravel-docs/`. По умолчанию ветка `13.x`.
 
+## Разработка модулей
+
+```bash
+php artisan make:module Notes --model=Note --admin --api
+```
+Создаёт каркас модуля. `--model` добавляет модель с миграцией, `--admin` — страницу настроек, `--api` — методы API. Ещё есть `--helpers`, `--config`, `--middleware` и `--force` (перезаписать существующий).
+
+```bash
+php artisan module:check Notes
+```
+Проверяет модуль, в том числе ещё не установленный: синтаксис, несуществующие классы, хуки, шаблоны и переводы, маршруты без защиты, формы без `@csrf`, устаревшие функции. Печатает файл, строку и что исправить.
+
+```bash
+php artisan module:migrate
+```
+Выполняет новые миграции включённых модулей: обычный `php artisan migrate` их не видит.
+
 ## Очистка данных
 
 ```bash

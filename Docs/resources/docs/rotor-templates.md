@@ -251,13 +251,13 @@ body:not(:has(.app-sidebar)) .app-content { margin-left: 0; }
 
 Файлы CSS/JS/изображений для модуля размещаются в `modules/MyModule/resources/assets/`.
 
-При установке модуля они копируются в `public/assets/modules/my_module/`.
+После установки модуля они доступны по ссылке `public/assets/modules/mymodules/`: имя модуля строчными, слитно, во множественном числе.
 
 Обращение из шаблона:
 
 ```blade
-<img src="/assets/modules/my_module/logo.png" alt="Logo">
-<link rel="stylesheet" href="/assets/modules/my_module/style.css">
+<img src="/assets/modules/mymodules/logo.png" alt="Logo">
+<link rel="stylesheet" href="/assets/modules/mymodules/style.css">
 ```
 
 ## Bootstrap 5

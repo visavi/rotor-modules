@@ -232,7 +232,7 @@ Hook::add('footerEnd', function () {
 ### Добавить скрипт
 
 ```php
-Hook::add('footer', '<script type="module" src="/assets/modules/my_module/app.js"></script>');
+Hook::add('footer', '<script type="module" src="/assets/modules/mymodules/app.js"></script>');
 ```
 
 ### Добавить ссылку в футер

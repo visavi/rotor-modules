@@ -2,6 +2,9 @@
 
 Rotor использует модульную архитектуру. Каждый модуль — самодостаточный пакет с собственными контроллерами, моделями, вьюхами и настройками.
 
+Каркас создаёт `php artisan make:module MyModule`, готовый модуль проверяет `php artisan module:check MyModule`.
+Как написать модуль вместе с ИИ — [Модуль с помощью ИИ](/docs/rotor-ai).
+
 ## Структура модуля
 
 ```
@@ -48,8 +51,8 @@ return [
     'models' => [
         \Modules\MyModule\Models\MyEntity::class => [
             'label'  => 'my_module::my_module.article',
-            'search' => ['view' => 'my-module::search/_items', 'with' => ['user']],
-            'feed'   => ['with' => ['user', 'files'], 'view' => 'my-module::feeds/_items'],
+            'search' => ['view' => 'my_module::search/_items', 'with' => ['user']],
+            'feed'   => ['with' => ['user', 'files'], 'view' => 'my_module::feeds/_items'],
             'upload' => 'media',
             'rating' => true,
             'spam'   => true,
