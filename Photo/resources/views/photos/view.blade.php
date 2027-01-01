@@ -2,7 +2,7 @@
 
 @section('title', $photo->title)
 
-@section('description', truncateDescription($photo->text))
+@section('description', truncateDescription($photo->isAdultHidden() ? '' : $photo->text))
 @section('canonical', $photo->getViewUrl())
 @section('og_type', 'article')
 @section('image', $photo->getOgImage())
@@ -58,10 +58,16 @@
 
 @section('content')
     <div class="section mb-3 shadow">
-        @include('app/_media_slider', ['model' => $photo, 'files' => $photo->files])
+        @if ($photo->isAdultHidden())
+            @include('app/_adult', ['media' => true])
+        @else
+            @include('app/_media_slider', ['model' => $photo, 'files' => $photo->files])
+        @endif
 
         <div class="section-content">
-            @if ($photo->text)
+            @include('app/_adult_badge', ['model' => $photo])
+
+            @if ($photo->text && ! $photo->isAdultHidden())
                 <div class="section-message">
                     {{ $photo->getText() }}
                 </div>

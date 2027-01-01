@@ -37,6 +37,8 @@
                 <label class="form-check-label" for="closed">{{ __('main.close_comments') }}</label>
             </div>
 
+            @include('app/_adult_field', ['model' => $photo])
+
             <button class="btn btn-success">{{ __('main.edit') }}</button>
         </form>
     </div>

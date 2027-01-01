@@ -15,6 +15,8 @@ return new class extends Migration {
                 $table->text('text');
                 $table->integer('rating')->default(0);
                 $table->boolean('closed')->default(false);
+                // Отметка 18+
+                $table->boolean('adult')->default(false);
                 $table->integer('count_comments')->default(0);
                 $table->dateTime('created_at');
                 $table->dateTime('updated_at')->nullable();

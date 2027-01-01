@@ -9,6 +9,7 @@
         <div class="flex-grow-1">
             <div class="section-title">
                 <h3><a class="post-title" href="{{ route('photos.view', ['id' => $post->id]) }}">{{ $post->title }}</a></h3>
+                @include('app/_adult_badge', ['model' => $post])
             </div>
         </div>
 
@@ -18,12 +19,16 @@
     </div>
 
     <div class="section-content short-view">
-        @include('app/_media_slider', ['model' => $post])
+        @if ($post->isAdultHidden())
+            @include('app/_adult', ['media' => true])
+        @else
+            @include('app/_media_slider', ['model' => $post])
 
-        @if ($post->text)
-            <div class="section-message">
-                {{ $post->getText() }}
-            </div>
+            @if ($post->text)
+                <div class="section-message">
+                    {{ $post->getText() }}
+                </div>
+            @endif
         @endif
     </div>
 

@@ -44,7 +44,8 @@ class PhotoController extends AdminController
      */
     public function update(int $id, PhotoRequest $request): RedirectResponse
     {
-        $this->findPhoto($id)->update($request->photoFields());
+        $photo = $this->findPhoto($id);
+        $photo->update($request->photoFields($photo));
 
         return redirect()->route('admin.photos.index', ['page' => $request->integer('page', 1)])
             ->with('success', __('photo::photos.photo_success_edited'));

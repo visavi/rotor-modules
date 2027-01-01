@@ -118,7 +118,7 @@ class PhotoController extends Controller
         $photo = Photo::query()->findOrFail($id);
         $this->authorize('update', $photo);
 
-        $photo->update($request->photoFields());
+        $photo->update($request->photoFields($photo));
 
         return redirect()->route('photos.user-albums', ['user' => auth()->user()?->login, 'page' => $request->integer('page', 1)])
             ->with('success', __('photo::photos.photo_success_edited'));

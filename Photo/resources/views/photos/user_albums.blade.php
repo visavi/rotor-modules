@@ -35,16 +35,21 @@
                     <div class="section-title">
                         <i class="fa fa-image"></i>
                         <a href="{{ route('photos.view', ['id' => $photo->id]) }}">{{ $photo->title }}</a>
+                        @include('app/_adult_badge', ['model' => $photo])
                     </div>
                 </div>
 
                 <div class="section-content">
-                    @include('app/_media_slider', ['model' => $photo])
+                    @if ($photo->isAdultHidden())
+                        @include('app/_adult', ['media' => true])
+                    @else
+                        @include('app/_media_slider', ['model' => $photo])
 
-                    @if ($photo->text)
-                        <div class="section-message">
-                            {{ $photo->getText() }}
-                        </div>
+                        @if ($photo->text)
+                            <div class="section-message">
+                                {{ $photo->getText() }}
+                            </div>
+                        @endif
                     @endif
 
                     {{ __('main.added') }}: {{ $photo->user->getProfile() }} <small class="section-date text-muted fst-italic">{{ dateFixed($photo->created_at) }}</small><br>

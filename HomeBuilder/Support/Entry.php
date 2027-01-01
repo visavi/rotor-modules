@@ -59,7 +59,7 @@ final readonly class Entry
             title: is_string($title) && $title !== '' ? $title : self::sectionLabel($post->getMorphClass()),
             url: method_exists($post, 'getViewUrl') ? $post->getViewUrl() : null,
             date: $date instanceof CarbonInterface ? $date : null,
-            text: self::excerpt((string) $source->getAttribute('text')),
+            text: self::isHidden($source) ? '' : self::excerpt((string) $source->getAttribute('text')),
             image: self::image($source),
             author: $author instanceof User ? $author : null,
             section: self::sectionLabel($post->getMorphClass()),
@@ -90,6 +90,15 @@ final readonly class Entry
         $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $html)))));
 
         return Str::limit($text, self::EXCERPT);
+    }
+
+    /**
+     * Скрыта ли запись 18+ от посетителя: картинку закрывает getOgImage(), текст — здесь.
+     * Ядро до 14.12.0 отметки не знает
+     */
+    private static function isHidden(Model $post): bool
+    {
+        return method_exists($post, 'isAdultHidden') && $post->isAdultHidden();
     }
 
     /**

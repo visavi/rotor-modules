@@ -86,7 +86,7 @@ class PhotoApiController extends Controller
     {
         $photo = $this->findOwnPhoto($id);
 
-        $photo->update($request->photoFields());
+        $photo->update($request->photoFields($photo));
 
         $photo->load('user', 'files');
 

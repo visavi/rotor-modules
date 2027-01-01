@@ -31,6 +31,7 @@
                         <div class="section-title">
                             <i class="fa fa-image"></i>
                             <a href="{{ route('photos.view', ['id' => $photo->id]) }}">{{ $photo->title }}</a>
+                            @include('app/_adult_badge', ['model' => $photo])
                         </div>
                     </div>
 

@@ -6,9 +6,11 @@
         @php
             // Файлы уже загружены вместе с фото: files() со скобками — лишний запрос на каждое
             $file = $photo->files->first();
+            // Снимки 18+ не показываем до подтверждения возраста; старая галерея отметки не знает
+            $hidden = method_exists($photo, 'isAdultHidden') && $photo->isAdultHidden();
         @endphp
 
-        @if ($file)
+        @if ($file && ! $hidden)
             <a href="{{ route('photos.view', ['id' => $photo->id]) }}">
                 @if ($file->isVideo())
                     <video src="{{ $file->path }}" class="rounded" style="width: 100px;" preload="metadata"></video>

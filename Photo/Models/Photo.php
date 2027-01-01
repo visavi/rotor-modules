@@ -12,6 +12,7 @@ use App\Models\Comment;
 use App\Models\File;
 use App\Models\Poll;
 use App\Models\User;
+use App\Traits\AdultTrait;
 use App\Traits\CommentableTrait;
 use App\Traits\ConvertVideoTrait;
 use App\Traits\FeedableTrait;
@@ -37,6 +38,7 @@ use Illuminate\Support\HtmlString;
  * @property string               $text
  * @property int                  $rating
  * @property bool                 $closed
+ * @property bool                 $adult
  * @property int                  $count_comments
  * @property CarbonImmutable      $created_at
  * @property CarbonImmutable|null $updated_at
@@ -53,6 +55,7 @@ class Photo extends Model
     /** @use HasFactory<\Modules\Photo\Tests\Factories\PhotoFactory> */
     use HasFactory;
 
+    use AdultTrait;
     use CommentableTrait;
     use ConvertVideoTrait;
     use FeedableTrait;

@@ -106,6 +106,10 @@
                                     "closed": {
                                         "type": "boolean",
                                         "description": "Закрыть комментирование"
+                                    },
+                                    "adult": {
+                                        "type": "boolean",
+                                        "description": "Отметка 18+. Принимается, если 18+ включён на сайте; снять её может только администрация"
                                     }
                                 }
                             }
@@ -256,6 +260,10 @@
                                     },
                                     "closed": {
                                         "type": "boolean"
+                                    },
+                                    "adult": {
+                                        "type": "boolean",
+                                        "description": "Отметка 18+. Принимается, если 18+ включён на сайте; снять её может только администрация"
                                     }
                                 }
                             }
@@ -423,6 +431,14 @@
                     "closed": {
                         "type": "boolean",
                         "description": "Комментирование закрыто"
+                    },
+                    "adult": {
+                        "type": "boolean",
+                        "description": "Запись с отметкой 18+. Если 18+ выключен на сайте — всегда false"
+                    },
+                    "adult_hidden": {
+                        "type": "boolean",
+                        "description": "Содержимое скрыто: возраст не подтверждён. Текста и вложений в ответе нет"
                     },
                     "comments_count": {
                         "type": "integer"
