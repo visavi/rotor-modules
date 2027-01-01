@@ -7,7 +7,6 @@ namespace Modules\Load\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\AdminController;
 use App\Models\File;
 use App\Models\User;
-use App\Services\AdultService;
 use App\Support\CategoryTree;
 use App\Support\Restatement;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +17,7 @@ use Modules\Load\Http\Requests\LoadCategoryRequest;
 use Modules\Load\Models\Down;
 use Modules\Load\Models\DownPurchase;
 use Modules\Load\Models\Load;
+use Modules\Load\Services\DownService;
 
 class LoadController extends AdminController
 {
@@ -191,28 +191,10 @@ class LoadController extends AdminController
     /**
      * Сохранение загрузки
      */
-    public function updateDown(int $id, DownRequest $request): RedirectResponse
+    public function updateDown(int $id, DownRequest $request, DownService $service): RedirectResponse
     {
         $down = $this->findDown($id);
-        $oldCategory = $down->category;
-
-        $down->update([
-            'category_id' => $request->category()->id,
-            'title'       => $request->string('title')->value(),
-            'text'        => $request->string('text')->value(),
-            'links'       => $request->links(),
-            ...$request->price(),
-            ...AdultService::field($request),
-        ]);
-
-        // Счётчик ведёт только опубликованные загрузки
-        if ($down->active && $down->category_id !== $oldCategory->id) {
-            $request->category()->increment('count_downs');
-            $oldCategory->decrement('count_downs');
-
-            // statLoads складывает count_downs разделов: событие модели сработало до счётчика
-            clearCache('statLoads');
-        }
+        $service->update($down, $request);
 
         if (! $down->active && $down->user->exists) {
             $text = textNotice('down_change', ['url' => route('downs.view', ['id' => $down->id], false), 'title' => $down->title]);
@@ -226,12 +208,17 @@ class LoadController extends AdminController
     /**
      * Удаление загрузки
      */
-    public function deleteDown(int $id): RedirectResponse
+    public function deleteDown(int $id, DownService $service): RedirectResponse
     {
         $down = Down::query()->findOrFail($id);
 
         if ($down->active) {
             $down->category->decrement('count_downs');
+
+            // Иначе награда за удалённый мусор осталась бы у автора. Администрация за свои загрузки её не получает
+            if ($down->user->exists && ! $down->user->isAdmin(User::ADMIN)) {
+                $service->takeReward($down->user);
+            }
         }
 
         $down->delete();
@@ -272,7 +259,7 @@ class LoadController extends AdminController
     /**
      * Публикация загрузки
      */
-    public function publish(int $id): RedirectResponse
+    public function publish(int $id, DownService $service): RedirectResponse
     {
         $down = Down::query()->findOrFail($id);
 
@@ -286,8 +273,6 @@ class LoadController extends AdminController
         ]);
 
         $user = $down->user;
-        $point = (int) setting('down_point');
-        $money = (int) setting('down_money');
 
         if ($active) {
             $status = __('load::loads.down_success_published');
@@ -302,14 +287,12 @@ class LoadController extends AdminController
         // statLoads складывает count_downs разделов: событие модели сработало до счётчика
         clearCache('statLoads');
 
-        // Автора могли удалить: письмо слать некому. Снятие забирает награду, но не больше остатка
+        // Автора могли удалить: письмо слать некому. Снятие забирает награду
         if ($user->exists) {
             if ($active) {
-                $user->increment('point', $point);
-                $user->increment('money', $money);
+                $service->giveReward($user);
             } else {
-                $user->decrement('point', min($point, $user->point));
-                $user->decrement('money', min($money, $user->money));
+                $service->takeReward($user);
             }
 
             $user->sendMessage(null, $text);

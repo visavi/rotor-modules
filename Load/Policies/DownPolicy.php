@@ -62,14 +62,14 @@ class DownPolicy
     }
 
     /**
-     * Автор правит свою загрузку, пока её не проверил модератор
+     * Автор правит свою загрузку, пока её не проверил модератор, а без модерации — всегда
      */
     public function update(User $user, Down $down): Response
     {
         return match (true) {
-            $down->user_id !== $user->id => Response::deny(__('ajax.record_not_author')),
-            (bool) $down->active         => Response::deny(__('load::loads.down_verified')),
-            default                      => Response::allow(),
+            $down->user_id !== $user->id                => Response::deny(__('ajax.record_not_author')),
+            $down->active && setting('down_moderation') => Response::deny(__('load::loads.down_verified')),
+            default                                     => Response::allow(),
         };
     }
 }

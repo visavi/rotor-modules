@@ -7,7 +7,6 @@ namespace Modules\Load\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Flood;
 use App\Models\User;
-use App\Services\AdultService;
 use App\Traits\HandlesApiComments;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
@@ -120,20 +119,13 @@ class DownApiController extends Controller
     }
 
     /**
-     * Редактирование своей непроверенной загрузки
+     * Редактирование своей загрузки
      */
-    public function update(int $id, OwnDownRequest $request): JsonResponse
+    public function update(int $id, OwnDownRequest $request, DownService $service): JsonResponse
     {
         $down = $request->down();
 
-        $down->update([
-            'category_id' => $request->category()->id,
-            'title'       => $request->string('title')->value(),
-            'text'        => $request->string('text')->value(),
-            'links'       => $request->links(),
-            ...$request->price(),
-            ...AdultService::field($request),
-        ]);
+        $service->update($down, $request);
 
         $down->load('user', 'category', 'files');
 

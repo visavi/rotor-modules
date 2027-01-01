@@ -34,6 +34,13 @@
     </div>
 
     <div class="form-check form-switch mb-3">
+        <input type="hidden" value="0" name="sets[down_moderation]">
+        <input type="checkbox" role="switch" class="form-check-input" value="1" name="sets[down_moderation]" id="down_moderation"{{ old('sets.down_moderation', $settings['down_moderation']) ? ' checked' : '' }}>
+        <label for="down_moderation" class="form-check-label">{{ __('load::loads.moderation_enable') }}</label>
+        <div class="form-text">{{ __('load::loads.moderation_hint') }}</div>
+    </div>
+
+    <div class="form-check form-switch mb-3">
         <input type="hidden" value="0" name="sets[down_guest_download]">
         <input type="checkbox" role="switch" class="form-check-input" value="1" name="sets[down_guest_download]" id="down_guest_download"{{ old('sets.down_guest_download', $settings['down_guest_download']) ? ' checked' : '' }}>
         <label for="down_guest_download" class="form-check-label">{{ __('load::loads.loads_guests_download_allow') }}</label>

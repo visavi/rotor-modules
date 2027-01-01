@@ -68,6 +68,8 @@ return [
     'loads_per_page'              => 'Files in downloads on page',
     'loads_archives'              => 'View archives on page',
     'loads_files_allow'           => 'Allow users to upload files',
+    'moderation_enable'           => 'Enable download moderation',
+    'moderation_hint'             => 'Without moderation downloads are published immediately and the author can edit them at any time. Nobody checks the files, they may contain viruses',
     'loads_guests_download_allow' => 'Allow guests to download files',
     'down_allow_links'            => 'Allow adding links to files',
     'loads_title_length'          => 'Download name length',

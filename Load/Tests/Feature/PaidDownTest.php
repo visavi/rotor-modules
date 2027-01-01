@@ -54,6 +54,7 @@ class PaidDownTest extends ModuleTestCase
         $this->overrideSetting('down_title_max', 50);
         $this->overrideSetting('down_text_min', 10);
         $this->overrideSetting('down_text_max', 1000);
+        $this->overrideSetting('down_moderation', 1);
         $this->overrideSetting('maxfiles', 5);
         $this->overrideSetting('down_link_min', 5);
         $this->overrideSetting('down_link_max', 100);
@@ -410,7 +411,7 @@ class PaidDownTest extends ModuleTestCase
         // setUp() уже включил продажу, а проверяется значение свежей установки
         Setting::query()->where('name', 'down_paid')->delete();
 
-        foreach (['2026_05_18_000001_insert_load_settings', '2027_01_01_000002_insert_load_paid_settings'] as $migration) {
+        foreach (['2026_05_18_000001_insert_load_settings', '2027_01_01_000002_insert_load_paid_settings', '2027_01_01_000005_insert_down_moderation_setting'] as $migration) {
             (require base_path('modules/Load/database/migrations/' . $migration . '.php'))->up();
         }
 

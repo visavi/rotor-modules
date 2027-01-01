@@ -29,6 +29,7 @@ class DownWriteApiTest extends ModuleTestCase
         $this->overrideSetting('down_title_max', 50);
         $this->overrideSetting('down_text_min', 10);
         $this->overrideSetting('down_text_max', 1000);
+        $this->overrideSetting('down_moderation', 1);
         $this->overrideSetting('down_link_min', 5);
         $this->overrideSetting('down_link_max', 100);
         $this->overrideSetting('down_allow_links', 1);

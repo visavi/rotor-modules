@@ -8,11 +8,15 @@
 @section('image', $down->getOgImage())
 
 @section('header')
-    @if (isAdmin('admin'))
-        <div class="float-end">
+    <div class="float-end">
+        @can('update', $down)
+            <a class="btn btn-success" href="{{ route('downs.edit', ['id' => $down->id]) }}">{{ __('main.change') }}</a>
+        @endcan
+
+        @if (isAdmin('admin'))
             <a class="btn btn-adaptive" href="{{ route('admin.downs.edit', ['id' => $down->id]) }}"><i class="fas fa-wrench"></i></a>
-        </div>
-    @endif
+        @endif
+    </div>
 
     <h1>{{ $down->title }}</h1>
 @stop
@@ -35,10 +39,7 @@
 @section('content')
     @if (! $down->active)
         <div class="alert alert-warning">
-            <i class="fas fa-exclamation-triangle"></i> {{ __('load::loads.pending_down1') }}<br>
-            @can('update', $down)
-                <i class="fa fa-pencil-alt"></i> <a href="{{ route('downs.edit', ['id' => $down->id]) }}">{{ __('main.edit') }}</a>
-            @endcan
+            <i class="fas fa-exclamation-triangle"></i> {{ __('load::loads.pending_down1') }}
         </div>
     @endif
 
@@ -138,9 +139,9 @@
             <br>{{ __('load::loads.sales') }}: <b>{{ $sales['count'] }}</b>, {{ __('load::loads.sales_income') }}: <b>{{ plural($sales['income'], setting('moneyname')) }}</b>
         @endif
 
-        {{-- Проверенную загрузку автор не правит, но цену поставить может. Одни картинки не продаются,
-             но оставшуюся у них цену надо дать убрать --}}
-        @if ($down->active && ($down->price || $down->hasPaidContent()))
+        {{-- Проверенную загрузку автор не правит, но цену поставить может; кому открыта правка, меняет её там.
+             Одни картинки не продаются, но оставшуюся у них цену надо дать убрать --}}
+        @if (! auth()->user()?->can('update', $down) && ($down->price || $down->hasPaidContent()))
             @can('price', $down)
                 @include('load::downs/_author_price')
             @endcan

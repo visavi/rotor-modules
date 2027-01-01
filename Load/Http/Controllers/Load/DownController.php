@@ -9,7 +9,6 @@ use App\Models\File;
 use App\Models\Flood;
 use App\Models\Reader;
 use App\Models\User;
-use App\Services\AdultService;
 use App\Traits\HandlesComments;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -155,18 +154,11 @@ class DownController extends Controller
     /**
      * Сохранение загрузки
      */
-    public function update(int $id, OwnDownRequest $request): RedirectResponse
+    public function update(int $id, OwnDownRequest $request, DownService $service): RedirectResponse
     {
         $down = $request->down();
 
-        $down->update([
-            'category_id' => $request->category()->id,
-            'title'       => $request->string('title')->value(),
-            'text'        => $request->string('text')->value(),
-            'links'       => $request->links(),
-            ...$request->price(),
-            ...AdultService::field($request),
-        ]);
+        $service->update($down, $request);
 
         return redirect()->route('downs.view', ['id' => $down->id])
             ->with('success', __('load::loads.down_edited_success'));

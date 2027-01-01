@@ -12,7 +12,7 @@ use Modules\Load\Http\Requests\DownRequest;
 use Modules\Load\Models\Down;
 
 /**
- * Создание загрузки — общее для сайта и API
+ * Создание и правка загрузки — общие для сайта и API
  */
 class DownService
 {
@@ -21,19 +21,21 @@ class DownService
     }
 
     /**
-     * Создаёт загрузку: от администрации она публикуется сразу,
-     * от пользователя ждёт проверки, и администрация получает уведомление
+     * Создаёт загрузку: от администрации и без модерации она публикуется сразу,
+     * иначе ждёт проверки, и администрация получает уведомление
      *
      * @param array<int, UploadedFile> $uploaded файлы из запроса
      */
     public function create(User $user, DownRequest $request, array $uploaded = []): Down
     {
+        $isAdmin = isAdmin(User::ADMIN);
+
         $down = Down::query()->create([
             'category_id' => $request->category()->id,
             'title'       => $request->string('title')->value(),
             'text'        => $request->string('text')->value(),
             'user_id'     => $user->id,
-            'active'      => isAdmin(User::ADMIN),
+            'active'      => $isAdmin || ! setting('down_moderation'),
             'links'       => $request->links(),
             ...$request->price(),
             ...AdultService::field($request),
@@ -47,6 +49,11 @@ class DownService
 
             // statLoads складывает count_downs разделов: событие модели сработало до счётчика
             clearCache('statLoads');
+
+            // Та же награда, что при публикации модератором: снятие с публикации её забирает
+            if (! $isAdmin) {
+                $this->giveReward($user);
+            }
 
             return $down;
         }
@@ -65,5 +72,49 @@ class DownService
         }
 
         return $down;
+    }
+
+    /**
+     * Сохраняет правку: опубликована ли загрузка, правка не меняет
+     */
+    public function update(Down $down, DownRequest $request): void
+    {
+        $oldCategory = $down->category;
+
+        $down->update([
+            'category_id' => $request->category()->id,
+            'title'       => $request->string('title')->value(),
+            'text'        => $request->string('text')->value(),
+            'links'       => $request->links(),
+            ...$request->price(),
+            ...AdultService::field($request),
+        ]);
+
+        // Счётчик ведёт только опубликованные загрузки
+        if ($down->active && $down->category_id !== $oldCategory->id) {
+            $request->category()->increment('count_downs');
+            $oldCategory->decrement('count_downs');
+
+            // statLoads складывает count_downs разделов: событие модели сработало до счётчика
+            clearCache('statLoads');
+        }
+    }
+
+    /**
+     * Награждает автора за опубликованную загрузку
+     */
+    public function giveReward(User $user): void
+    {
+        $user->increment('point', (int) setting('down_point'));
+        $user->increment('money', (int) setting('down_money'));
+    }
+
+    /**
+     * Забирает награду, но не больше остатка: автор мог её потратить
+     */
+    public function takeReward(User $user): void
+    {
+        $user->decrement('point', min((int) setting('down_point'), $user->point));
+        $user->decrement('money', min((int) setting('down_money'), $user->money));
     }
 }

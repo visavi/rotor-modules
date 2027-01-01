@@ -19,10 +19,14 @@
 @stop
 
 @section('content')
-    <div class="alert alert-warning">
-        <i class="fas fa-exclamation-triangle"></i> {{ __('load::loads.pending_down1') }}<br>
-        {{ __('load::loads.pending_down2') }}
-    </div>
+    @if (! $down->active)
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> {{ __('load::loads.pending_down1') }}<br>
+            @if (setting('down_moderation'))
+                {{ __('load::loads.pending_down2') }}
+            @endif
+        </div>
+    @endif
 
     <div class="section-form mb-3 shadow">
         @include('load::downs/_form')

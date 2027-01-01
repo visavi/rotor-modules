@@ -5,6 +5,7 @@ namespace Modules\Load\Tests\Feature;
 use App\Models\Comment;
 use App\Models\File;
 use App\Models\Flood;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\UploadedFile;
@@ -32,6 +33,7 @@ class LoadFormTest extends ModuleTestCase
         $this->overrideSetting('down_title_max', 50);
         $this->overrideSetting('down_text_min', 10);
         $this->overrideSetting('down_text_max', 1000);
+        $this->overrideSetting('down_moderation', 1);
         $this->overrideSetting('down_link_min', 5);
         $this->overrideSetting('down_link_max', 100);
         $this->overrideSetting('down_allow_links', 1);
@@ -263,6 +265,62 @@ class LoadFormTest extends ModuleTestCase
         $this->assertSame('Архив с обоями', $down->fresh()->title);
     }
 
+    public function testDownIsPublishedAtOnceWithoutModeration(): void
+    {
+        $this->overrideSetting('down_moderation', 0);
+        $this->overrideSetting('down_point', 5);
+        $this->overrideSetting('down_money', 500);
+        $this->user->update(['point' => 10, 'money' => 100, 'timebonus' => now()]);
+        $admin = User::factory()->create(['level' => User::ADMIN]);
+        $this->file(0);
+
+        $this->actingAs($this->user)->post('/downs/create', $this->payload())->assertSessionHas('success');
+
+        $down = Down::query()->where('title', 'Архив с обоями')->firstOrFail();
+        $this->assertTrue($down->active);
+        $this->assertSame(1, $this->category->refresh()->count_downs);
+        $this->assertSame([15, 600], [$this->user->refresh()->point, $this->user->money]);
+        $this->assertSame(0, $admin->getCountNewMessages());
+
+        // Автор правит и опубликованную, счётчики разделов идут за ней
+        $other = Load::factory()->create(['parent_id' => 0, 'name' => 'Игры', 'sort' => 2]);
+        $edit = route('downs.edit', ['id' => $down->id]);
+        $this->get('/downs/' . $down->id)->assertOk()->assertSee($edit);
+        $this->get($edit)->assertOk()->assertDontSee(__('load::loads.pending_down1'));
+        $this->post($edit, ['category_id' => $other->id] + $this->payload())->assertSessionHasNoErrors();
+
+        $this->assertTrue($down->refresh()->active);
+        $this->assertSame([0, 1], [$this->category->refresh()->count_downs, $other->refresh()->count_downs]);
+    }
+
+    public function testUnpublishedDownStaysHiddenWithoutModeration(): void
+    {
+        $this->overrideSetting('down_moderation', 0);
+        $down = $this->createDown(['active' => 0]);
+        $this->file($down->id);
+
+        $this->actingAs($this->user)
+            ->post('/downs/' . $down->id . '/edit', $this->payload())
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($down->refresh()->active);
+    }
+
+    public function testModerationStaysOnlyWhereDownsExist(): void
+    {
+        $migration = require base_path('modules/Load/database/migrations/2027_01_01_000005_insert_down_moderation_setting.php');
+        $value = static fn (): string => (string) Setting::query()->where('name', 'down_moderation')->value('value');
+
+        $migration->down();
+        $migration->up();
+        $this->assertSame('0', $value());
+
+        $this->createDown();
+        $migration->down();
+        $migration->up();
+        $this->assertSame('1', $value());
+    }
+
     public function testAdminEditsDown(): void
     {
         $down = $this->createDown(['active' => 1]);
@@ -315,6 +373,31 @@ class LoadFormTest extends ModuleTestCase
         $this->assertFalse($down->fresh()->active);
         $this->assertSame(0, $this->user->fresh()->point);
         $this->assertSame(0, $this->user->fresh()->money);
+    }
+
+    public function testDeletingPublishedDownTakesReward(): void
+    {
+        $this->overrideSetting('down_point', 5);
+        $this->overrideSetting('down_money', 500);
+        $this->user->update(['point' => 20, 'money' => 700]);
+        $boss = User::factory()->create(['level' => User::BOSS, 'point' => 20, 'money' => 700, 'timebonus' => now()]);
+        $this->actingAs($boss);
+
+        // За ждущую проверки награды не было, забирать нечего
+        $pending = $this->createDown(['active' => 0]);
+        $this->delete(route('admin.downs.delete', ['id' => $pending->id]))->assertSessionHas('success');
+        $this->assertSame([20, 700], [$this->user->refresh()->point, $this->user->money]);
+
+        $down = $this->createDown(['active' => 1]);
+        $this->category->increment('count_downs');
+        $this->delete(route('admin.downs.delete', ['id' => $down->id]))->assertSessionHas('success');
+        $this->assertSame([15, 200], [$this->user->refresh()->point, $this->user->money]);
+
+        // Своя загрузка администрации публикуется без награды
+        $own = $this->createDown(['active' => 1, 'user_id' => $boss->id]);
+        $this->category->increment('count_downs');
+        $this->delete(route('admin.downs.delete', ['id' => $own->id]))->assertSessionHas('success');
+        $this->assertSame([20, 700], [$boss->refresh()->point, $boss->money]);
     }
 
     public function testAdminMovesDownToClosedCategory(): void
